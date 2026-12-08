@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commerce Pro — Plataforma de Aulas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a0b;
+    --bg-elev: #131314;
+    --bg-elev-2: #1b1b1d;
+    --border: #2a2a2d;
+    --text: #f4f3ef;
+    --text-dim: #9a9a9e;
+    --text-faint: #65656a;
+    --accent: #f6c90e;
+    --accent-ink: #141205;
+    --accent-dim: #3a3410;
+    --success: #4fd1a5;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 9px;
+    --font-display: 'Sora', 'Segoe UI', sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 48px -28px rgba(0,0,0,0.65);
+  }
+  .yt-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;}
+  .yt-frame iframe{position:absolute;left:0;top:-64px;width:100%;height:calc(100% + 64px);border:0;}
+  .lesson-video{display:block;width:100%;aspect-ratio:16/9;background:var(--bg);border:0;object-fit:contain;}
+  .video-status{color:var(--text-dim);margin:12px 0;overflow-wrap:anywhere;}
+  .video-source{display:flex;gap:20px;flex-wrap:wrap;margin:10px 0;}
+  .video-source label{display:flex;align-items:center;gap:8px;}
+  .video-source input{width:auto;}
+  .inline-form input[type=file]{max-width:100%;}
+  /* layout idea: sidebar (brand, progress, module quick-nav) + main column that switches
+     between a "catalog" view (grid of module cover cards) and a "module" view (cover
+     banner, player, lesson list). Single dark premium theme, black + yellow by request. */
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:var(--font-body); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overflow:hidden;}
+  h1,h2,h3,.display{font-family:var(--font-display); text-wrap:balance;}
+  button{font-family:inherit; cursor:pointer;}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--bg-elev-2); border-radius:8px; transition:background .2s ease;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  @keyframes fadeInUp{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  @keyframes ambientDrift{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(2%,-3%) scale(1.06); } }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:scale(1); } }
+
+  .app{display:flex; height:100%; width:100%;}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{width:280px; min-width:280px; background:var(--bg-elev); border-right:1px solid var(--border); display:flex; flex-direction:column; height:100%; transition:width .2s ease, min-width .2s ease;}
+  .sidebar.collapsed{width:80px; min-width:80px;}
+  .brand{position:relative; padding:22px 16px 16px; border-bottom:1px solid var(--border); background:radial-gradient(140px 70px at 18% 0%, rgba(246,201,14,0.09), transparent 70%);}
+  .brand-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .brand .mark{display:flex; align-items:center; gap:10px; min-width:0;}
+  .brand .mark .dot{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 0 4px var(--accent-dim); flex-shrink:0;}
+  .brand .mark .name{font-family:var(--font-display); font-weight:800; font-size:18px; letter-spacing:-0.01em; white-space:nowrap; overflow:hidden;}
+  .brand .name .pro{color:var(--accent);}
+  .brand .tagline{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-top:7px;}
+  .collapse-btn{width:26px; height:26px; border-radius:7px; background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text-faint); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .collapse-btn:hover{color:var(--accent); border-color:var(--accent);}
+  .collapse-btn svg{width:13px; height:13px; transition:transform .25s ease;}
+  .sidebar.collapsed .collapse-btn svg{transform:rotate(180deg);}
+  .sidebar.collapsed .brand-top{justify-content:center;}
+  .sidebar.collapsed .brand .mark .name,
+  .sidebar.collapsed .brand .tagline{display:none;}
+  .sidebar.collapsed .brand .mark{justify-content:center; width:100%;}
+
+  .overall{padding:16px 20px; border-bottom:1px solid var(--border);}
+  .sidebar.collapsed .overall{padding:16px 12px; display:flex; flex-direction:column; align-items:center;}
+  .sidebar.collapsed .overall .row span:first-child{display:none;}
+  .sidebar.collapsed .overall .row{justify-content:center; margin-bottom:8px;}
+  .sidebar.collapsed .track{width:40px;}
+  .overall .row{display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); margin-bottom:10px;}
+  .overall .row b{color:var(--accent-ink); font-weight:800; background:var(--accent); padding:2px 8px; border-radius:20px; font-size:11px; font-variant-numeric:tabular-nums;}
+  .track{height:7px; border-radius:6px; background:var(--bg-elev-2); overflow:hidden; box-shadow:inset 0 1px 2px rgba(0,0,0,0.3);}
+  .fill{height:100%; background:linear-gradient(90deg, var(--accent), #ffe066); border-radius:6px; transition:width .35s ease;}
+
+  .admin-switch{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint);}
+  .sidebar.collapsed .admin-switch{justify-content:center; padding:14px 12px;}
+  .sidebar.collapsed .admin-switch span{display:none;}
+  .switch{width:38px; height:22px; border-radius:20px; background:var(--bg-elev-2); border:1px solid var(--border); position:relative; flex-shrink:0; transition:background .2s;}
+  .switch .knob{position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--text-faint); transition:transform .2s ease, background .2s ease;}
+  .switch.on{background:var(--accent-dim); border-color:var(--accent-dim);}
+  .switch.on .knob{transform:translateX(16px); background:var(--accent);}
+
+  .nav-scroll{flex:1; overflow-y:auto; padding:14px 12px;}
+  .nav-link{display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:var(--radius-sm); font-size:13.5px; font-weight:700; letter-spacing:-0.005em; color:var(--text-dim); margin-bottom:4px; transition:background .15s ease, color .15s ease;}
+  .nav-link:hover{background:var(--bg-elev-2); color:var(--text);}
+  .nav-link.active{background:var(--accent-dim); color:var(--text);}
+  .nav-link svg{width:16px; height:16px; flex-shrink:0;}
+  .sidebar.collapsed .nav-link{justify-content:center;}
+  .sidebar.collapsed .nav-link span{display:none;}
+
+  .nav-section-label{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:var(--text-faint); padding:16px 10px 8px;}
+  .nav-section-label::before{content:''; width:12px; height:1.5px; border-radius:2px; background:var(--accent); opacity:.6;}
+  .sidebar.collapsed .nav-section-label{display:none;}
+
+  .mini-module{display:flex; align-items:center; gap:10px; padding:7px; border-radius:var(--radius-sm); cursor:pointer; font-size:13px; color:var(--text-dim); transition:background .15s ease;}
+  .mini-module:hover{background:var(--bg-elev-2); color:var(--text);}
+  .mini-module.active{background:var(--accent-dim); color:var(--text);}
+  .mini-num{width:28px; height:28px; border-radius:8px; flex-shrink:0; background:var(--bg-elev-2); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; box-shadow:0 0 0 1px rgba(255,255,255,0.04) inset;}
+  .mini-module.active .mini-num{background:var(--accent); color:var(--accent-ink);}
+  .mini-module .mtitle{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .mini-module .mfrac{font-size:10.5px; color:var(--text-faint); font-weight:700; flex-shrink:0; background:var(--bg-elev-2); padding:2px 6px; border-radius:20px;}
+  .mini-module.active .mfrac{color:var(--text-dim);}
+  .sidebar.collapsed .mini-module{justify-content:center; padding:7px 0;}
+  .sidebar.collapsed .mini-module .mtitle,
+  .sidebar.collapsed .mini-module .mfrac{display:none;}
+
+  .add-module-link{display:flex; align-items:center; gap:8px; width:100%; padding:9px 10px; margin-top:4px; font-size:12.5px; font-weight:700; color:var(--accent); background:transparent; border:none; border-radius:var(--radius-sm); text-align:left; display:none;}
+  .admin-mode .add-module-link{display:flex;}
+  .add-module-link:hover{background:var(--bg-elev-2);}
+  .add-module-link svg{width:13px; height:13px; flex-shrink:0;}
+  .sidebar.collapsed .add-module-link{justify-content:center;}
+  .sidebar.collapsed .add-module-link span{display:none;}
+
+  .inline-form{background:var(--bg-elev-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px; margin:8px 2px; display:flex; flex-direction:column; gap:8px;}
+  .inline-form input[type=text], .inline-form textarea{width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-sm); padding:8px 10px; font-size:12.5px; font-family:inherit; outline:none;}
+  .inline-form input:focus, .inline-form textarea:focus{border-color:var(--accent);}
+  .inline-form textarea{resize:vertical; min-height:46px;}
+  .inline-form .form-row{display:flex; gap:8px;}
+  .inline-form .form-row button{flex:1;}
+  .file-row{display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--text-faint);}
+  .file-row label{display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px dashed var(--border); border-radius:var(--radius-sm); cursor:pointer; color:var(--text-dim); font-weight:600;}
+  .file-row label:hover{border-color:var(--accent); color:var(--text);}
+  .file-row input[type=file]{display:none;}
+  .cover-preview{width:100%; height:64px; border-radius:var(--radius-sm); background-size:cover; background-position:center; border:1px solid var(--border);}
+
+  .btn{border:none; border-radius:var(--radius-sm); padding:8px 12px; font-size:12.5px; font-weight:700;}
+  .btn-primary{background:var(--accent); color:var(--accent-ink);}
+  .btn-primary:hover{background:#ffd93d;}
+  .btn-ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border);}
+  .btn-ghost:hover{color:var(--text); border-color:var(--text-faint);}
+
+  /* ---------- main ---------- */
+  .content{flex:1; display:flex; flex-direction:column; height:100%; min-width:0;}
+  .topbar{position:relative; display:flex; align-items:center; justify-content:space-between; padding:18px 36px; border-bottom:1px solid var(--border); flex-shrink:0;}
+  .topbar::after{content:''; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:linear-gradient(90deg, var(--accent), transparent 40%);}
+  .crumb{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-faint); font-weight:600;}
+  .crumb button{background:none; border:none; color:var(--text-faint); font:inherit; font-weight:700; display:flex; align-items:center; gap:6px; padding:0;}
+  .crumb button:hover{color:var(--accent);}
+  .crumb button svg{width:13px; height:13px;}
+  .crumb .sep{color:var(--text-faint); opacity:.5;}
+  .crumb .here{color:var(--text-dim);}
+  .lesson-counter{font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-dim); padding:5px 10px; border-radius:20px;}
+  .topbar-right{display:flex; align-items:center; gap:14px;}
+  .panel-btn{display:flex; align-items:center; gap:7px; padding:9px 14px; border-radius:var(--radius-sm); background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer;}
+  .panel-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .panel-btn svg{width:15px; height:15px; color:var(--accent); flex-shrink:0;}
+
+  .main-scroll{flex:1; overflow-y:auto; background:radial-gradient(1100px 480px at 18% -8%, rgba(246,201,14,0.07), transparent 60%);}
+
+  /* ---------- meu painel ---------- */
+  .panel-overlay{position:fixed; inset:0; background:rgba(5,5,6,0.6); backdrop-filter:blur(3px); z-index:40; opacity:0; pointer-events:none; transition:opacity .22s ease;}
+  .panel-overlay.open{opacity:1; pointer-events:auto;}
+  .mypanel{position:fixed; top:0; right:0; bottom:0; width:420px; max-width:92vw; background:var(--bg-elev); border-left:1px solid var(--border); z-index:41; display:flex; flex-direction:column; transform:translateX(100%); transition:transform .3s cubic-bezier(.22,.9,.3,1); box-shadow:-24px 0 60px -24px rgba(0,0,0,.65);}
+  .mypanel.open{transform:translateX(0);}
+  .mypanel-head{display:flex; align-items:center; justify-content:space-between; padding:22px 24px 16px; border-bottom:1px solid var(--border); flex-shrink:0;}
+  .mypanel-head h2{font-family:var(--font-display); font-size:19px; font-weight:800;}
+  .mypanel-close{width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
+  .mypanel-close:hover{color:var(--text); border-color:var(--text-faint);}
+  .mypanel-close svg{width:15px; height:15px;}
+  .mypanel-tabs{display:flex; gap:8px; padding:14px 24px 0; flex-shrink:0;}
+  .mypanel-tab{flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:10px; border-radius:var(--radius-sm); background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text-dim); font-size:12.5px; font-weight:700; cursor:pointer;}
+  .mypanel-tab svg{width:14px; height:14px;}
+  .mypanel-tab.active{background:var(--accent-dim); border-color:var(--accent); color:var(--accent);}
+  .mypanel-body{flex:1; overflow-y:auto; padding:20px 24px 28px; display:flex; flex-direction:column; gap:20px;}
+
+  .roadmap-card{position:relative; background:var(--bg-elev-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px; overflow:hidden;}
+  .roadmap-card::before{content:''; position:absolute; inset:0; background:radial-gradient(circle at 15% 0%, rgba(246,201,14,0.08), transparent 55%); pointer-events:none;}
+  .roadmap-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; position:relative;}
+  .roadmap-head .lbl{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint);}
+  .roadmap-head .lbl svg{width:13px; height:13px; color:var(--accent);}
+  .roadmap-badge{font-size:11px; font-weight:800; color:var(--accent); background:var(--accent-dim); border:1px solid rgba(246,201,14,.3); padding:3px 10px; border-radius:20px; position:relative;}
+  .roadmap-item{display:flex; align-items:center; gap:11px; padding:10px 2px; border-bottom:1px solid var(--border); position:relative;}
+  .roadmap-item:last-child{border-bottom:none; padding-bottom:0;}
+  .roadmap-item .chk{width:19px; height:19px; border-radius:6px; border:1.5px solid var(--border); background:var(--bg); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--accent-ink);}
+  .roadmap-item .chk.done{background:var(--accent); border-color:var(--accent);}
+  .roadmap-item .chk svg{width:11px; height:11px;}
+  .roadmap-item .ic{width:28px; height:28px; border-radius:8px; background:var(--bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--accent); flex-shrink:0;}
+  .roadmap-item .ic svg{width:14px; height:14px;}
+  .roadmap-item .lb{font-size:13px; font-weight:600; color:var(--text); cursor:pointer;}
+  .roadmap-item.done .lb{color:var(--text-faint); text-decoration:line-through;}
+  .roadmap-note{margin-top:12px; font-size:11.5px; color:var(--text-faint); line-height:1.5; position:relative;}
+
+  .mytasks-title{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-bottom:10px;}
+  .task-add{display:flex; gap:8px;}
+  .task-add input{flex:1; background:var(--bg-elev-2); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-sm); padding:10px 12px; font-size:12.5px; font-family:inherit; outline:none;}
+  .task-add input:focus{border-color:var(--accent);}
+  .task-add button{width:40px; border-radius:var(--radius-sm); background:var(--accent); color:var(--accent-ink); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
+  .task-add button svg{width:15px; height:15px;}
+  .task-progress{margin-top:14px;}
+  .task-progress .cap{font-size:11.5px; color:var(--text-faint); margin-top:6px;}
+  .task-list{margin-top:14px; display:flex; flex-direction:column; gap:8px;}
+  .task-row{display:flex; align-items:center; gap:10px; background:var(--bg-elev-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+  .task-row .num{font-size:11.5px; color:var(--text-faint); font-weight:700; width:14px; flex-shrink:0;}
+  .task-row .chk{width:18px; height:18px; border-radius:5px; border:1.5px solid var(--border); background:var(--bg); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--accent-ink);}
+  .task-row .chk.done{background:var(--accent); border-color:var(--accent);}
+  .task-row .chk svg{width:10px; height:10px;}
+  .task-row .ttl{flex:1; font-size:12.5px; font-weight:600; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;}
+  .task-row.done .ttl{color:var(--text-faint); text-decoration:line-through;}
+  .task-row .rm{width:24px; height:24px; border-radius:6px; border:none; background:transparent; color:var(--text-faint); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .task-row .rm:hover{color:#ff6b6b;}
+  .task-row .rm svg{width:12px; height:12px;}
+  .task-empty{font-size:12px; color:var(--text-faint); text-align:center; padding:14px 0;}
+
+  .supplier-card{display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:var(--radius-md); background:linear-gradient(135deg, rgba(79,209,165,0.1), var(--bg-elev-2)); border:1px solid rgba(79,209,165,0.35); text-decoration:none; cursor:pointer;}
+  .supplier-card .ic{width:38px; height:38px; border-radius:10px; background:rgba(79,209,165,0.15); color:var(--success); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .supplier-card .ic svg{width:17px; height:17px;}
+  .supplier-card .tx{flex:1; min-width:0;}
+  .supplier-card .tx .t1{font-size:13px; font-weight:800; color:var(--text);}
+  .supplier-card .tx .t2{font-size:11px; color:var(--text-faint); margin-top:2px;}
+  .supplier-card .go{color:var(--success); flex-shrink:0; display:flex;}
+  .supplier-card .go svg{width:15px; height:15px;}
+
+  .journey-wrap{padding:4px 2px;}
+  .journey-overall{position:relative; background:var(--bg-elev-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:18px; margin-bottom:18px; overflow:hidden;}
+  .journey-overall::before{content:''; position:absolute; inset:0; background:radial-gradient(circle at 85% 0%, rgba(246,201,14,0.1), transparent 55%); pointer-events:none;}
+  .journey-overall .row{position:relative; display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; color:var(--text-dim); margin-bottom:10px;}
+  .journey-overall .row b{color:var(--accent); font-family:var(--font-display); font-size:20px;}
+  .journey-mod-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);}
+  .journey-mod-row:last-child{border-bottom:none;}
+  .journey-mod-row .nm{flex:1; font-size:12.5px; font-weight:600; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .journey-mod-row .tr{width:72px; flex-shrink:0;}
+  .journey-mod-row .pc{width:34px; text-align:right; font-size:11.5px; font-weight:700; color:var(--text-faint); flex-shrink:0;}
+
+  @media (max-width: 640px){
+    .mypanel{width:100%; max-width:100%;}
+  }
+
+  /* ---- catalog view ---- */
+  .catalog-wrap{max-width:1080px; margin:0 auto; padding:40px 40px 60px;}
+  .catalog-head{margin-bottom:30px; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap;}
+  .catalog-head .kicker{display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--accent); margin-bottom:10px;}
+  .catalog-head .kicker::before{content:''; width:18px; height:2px; border-radius:2px; background:var(--accent);}
+  .catalog-head h1{font-size:34px; font-weight:800; margin:0 0 8px; letter-spacing:-0.015em;}
+  .catalog-head p{font-size:14px; color:var(--text-dim); margin:0;}
+  .stat-row{display:flex; gap:10px; flex-shrink:0;}
+  .stat-chip{position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 20px; min-width:120px; box-shadow:var(--shadow-card); transition:transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s ease;}
+  .stat-chip::before{content:''; position:absolute; inset:0; background:radial-gradient(70px 50px at 18% 20%, rgba(246,201,14,0.12), transparent 70%); pointer-events:none;}
+  .stat-chip:hover{transform:translateY(-3px); border-color:#3d3812;}
+  .stat-chip > *{position:relative;}
+  .stat-chip .stat-icon{width:34px; height:34px; border-radius:10px; background:var(--accent-dim); color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 0 0 1px rgba(246,201,14,0.12) inset;}
+  .stat-chip .stat-icon svg{width:16px; height:16px;}
+  .stat-chip b{display:block; font-family:var(--font-display); font-size:19px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; line-height:1.1;}
+  .stat-chip span{display:block; font-size:10.5px; font-weight:700; color:var(--text-faint); text-transform:uppercase; letter-spacing:.04em; margin-top:3px;}
+
+  .cover-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:24px;}
+
+  .cover-card{position:relative; border-radius:var(--radius-lg); overflow:hidden; aspect-ratio:3/4; border:1px solid var(--border); box-shadow:var(--shadow-card), 0 0 0 1px rgba(255,255,255,0.03) inset; cursor:pointer; background:var(--bg-elev); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease; animation:fadeInUp .5s cubic-bezier(.2,.8,.2,1) backwards;}
+  .cover-grid .cover-card:nth-child(1){animation-delay:.02s;}
+  .cover-grid .cover-card:nth-child(2){animation-delay:.07s;}
+  .cover-grid .cover-card:nth-child(3){animation-delay:.12s;}
+  .cover-grid .cover-card:nth-child(4){animation-delay:.17s;}
+  .cover-grid .cover-card:nth-child(5){animation-delay:.22s;}
+  .cover-grid .cover-card:nth-child(6){animation-delay:.27s;}
+  .cover-grid .cover-card:nth-child(n+7){animation-delay:.32s;}
+  .cover-card::before{content:''; position:absolute; top:0; left:14px; right:14px; height:2.5px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--accent) 50%, transparent); opacity:.55; z-index:1;}
+  .cover-card .panel-bg{position:absolute; inset:0; background:
+      radial-gradient(190px 150px at 50% 36%, rgba(246,201,14,0.16), transparent 70%),
+      linear-gradient(185deg, var(--bg-elev) 0%, var(--bg-elev) 60%, var(--bg-elev-2) 100%);
+    transition:filter .3s ease;}
+  .cover-card:hover .panel-bg{filter:brightness(1.1);}
+  .cover-card .panel-sheen{position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1.4px); background-size:16px 16px; mask-image:radial-gradient(circle at 50% 38%, black, transparent 72%); -webkit-mask-image:radial-gradient(circle at 50% 38%, black, transparent 72%); opacity:.55; pointer-events:none;}
+  .cover-card .emblem-wrap{position:absolute; left:0; right:0; top:28px; display:flex; justify-content:center;}
+  .cover-card .emblem-ring{width:112px; height:112px; border-radius:50%; background-color:#0d0d0e; background-size:94% 94%; background-position:center; background-repeat:no-repeat; box-shadow:0 0 0 1px rgba(246,201,14,0.35), 0 0 0 7px rgba(246,201,14,0.07), 0 14px 30px -10px rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; color:var(--accent); transition:transform .3s ease, box-shadow .3s ease;}
+  .cover-card:hover .emblem-ring{transform:scale(1.045); box-shadow:0 0 0 1px rgba(246,201,14,0.55), 0 0 0 9px rgba(246,201,14,0.12), 0 16px 34px -10px rgba(0,0,0,0.7);}
+  .cover-card .emblem-ring svg{width:38px; height:38px;}
+  .cover-card .badge{position:absolute; top:14px; right:14px; display:flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:5px 10px; border-radius:20px; background:rgba(10,10,11,0.55); color:#fff; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.08);}
+  .cover-card .badge svg{width:11px; height:11px;}
+  .cover-card .badge.is-done{background:rgba(79,209,165,0.18); border-color:rgba(79,209,165,0.4); color:var(--success);}
+  .cover-card .body{position:absolute; left:0; right:0; bottom:0; padding:18px 18px 20px; text-align:center;}
+  .cover-card .module-tag{font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--accent); margin-bottom:6px;}
+  .cover-card .body h3{font-size:16.5px; font-weight:800; color:var(--text); margin:0 0 10px; letter-spacing:-0.01em;}
+  .cover-card .mini-track{height:5px; border-radius:5px; background:var(--bg-elev-2); overflow:hidden;}
+  .cover-card .mini-fill{height:100%; background:linear-gradient(90deg, var(--accent), #ffe066); border-radius:5px;}
+  .cover-card .admin-overlay{position:absolute; top:12px; left:12px; display:none; gap:6px;}
+  .admin-mode .cover-card .admin-overlay{display:flex;}
+  .cover-card .hover-cta{position:absolute; left:18px; right:18px; bottom:18px; display:flex; align-items:center; justify-content:center; gap:7px; padding:10px; border-radius:var(--radius-sm); background:var(--accent); color:var(--accent-ink); font-size:12.5px; font-weight:800; opacity:0; transform:translateY(6px); transition:opacity .18s ease, transform .18s ease; pointer-events:none;}
+  .cover-card .hover-cta svg{width:13px; height:13px;}
+  .cover-card:hover .hover-cta{opacity:1; transform:translateY(0);}
+  .cover-card:hover .body{opacity:0; pointer-events:none;}
+  .admin-mode .cover-card .hover-cta{display:none;}
+  .admin-mode .cover-card:hover .body{opacity:1;}
+  .cover-icon-btn{width:28px; height:28px; border-radius:8px; background:rgba(10,10,11,0.65); border:none; color:#fff; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);}
+  .cover-icon-btn:hover{background:rgba(10,10,11,0.9); color:var(--accent);}
+  .cover-icon-btn svg{width:12px; height:12px;}
+  .cover-card:hover{transform:translateY(-5px); border-color:#3d3812; box-shadow:0 1px 0 rgba(255,255,255,0.04) inset, 0 30px 50px -22px rgba(0,0,0,0.75), 0 0 0 1px rgba(246,201,14,0.12);}
+
+  .cover-card.new-card{display:flex; align-items:center; justify-content:center; background:var(--bg-elev-2); border:1.5px dashed var(--border);}
+  .cover-card.new-card:hover{border-color:var(--accent);}
+  .new-card .new-inner{display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--text-faint); font-weight:700; font-size:13px;}
+  .new-card .new-inner svg{width:26px; height:26px;}
+  .new-card:hover .new-inner{color:var(--accent);}
+  .new-card-form{grid-column:1 / -1;}
+
+  /* ---- module view ---- */
+  .module-wrap{max-width:900px; margin:0 auto; padding:36px;}
+  .module-banner{position:relative; border-radius:var(--radius-lg); overflow:hidden; padding:34px 40px; min-height:160px; display:flex; align-items:center; border:1px solid var(--border); box-shadow:var(--shadow-card); animation:fadeInUp .45s cubic-bezier(.2,.8,.2,1) backwards;}
+  .module-banner::after{content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px rgba(246,201,14,0.12); pointer-events:none;}
+  .module-banner .panel-bg{position:absolute; inset:0; background:
+      radial-gradient(220px 180px at 11% 50%, rgba(246,201,14,0.14), transparent 68%),
+      linear-gradient(100deg, var(--bg-elev) 0%, var(--bg-elev) 65%, var(--bg-elev-2) 100%);}
+  .module-banner .panel-dots{position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1.4px); background-size:18px 18px; mask-image:radial-gradient(260px 200px at 11% 50%, black, transparent 72%); -webkit-mask-image:radial-gradient(260px 200px at 11% 50%, black, transparent 72%); opacity:.6; pointer-events:none;}
+  .module-banner .inner{position:relative; z-index:1; display:flex; align-items:center; gap:26px; width:100%;}
+  .module-banner .banner-emblem{width:92px; height:92px; border-radius:50%; flex-shrink:0; background-color:#0d0d0e; background-size:94% 94%; background-position:center; background-repeat:no-repeat; box-shadow:0 0 0 1px rgba(246,201,14,0.35), 0 0 0 7px rgba(246,201,14,0.08), 0 14px 30px -10px rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; color:var(--accent);}
+  .module-banner .banner-emblem svg{width:32px; height:32px;}
+  .module-banner .banner-text{min-width:0;}
+  .module-banner .tag{font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent);}
+  .module-banner h1{font-size:27px; font-weight:800; color:var(--text); margin:6px 0 12px; letter-spacing:-0.015em;}
+  .module-banner .meta-row{display:flex; align-items:center; gap:14px;}
+  .module-banner .mini-track{width:140px; height:6px; border-radius:6px; background:var(--bg-elev-2); overflow:hidden;}
+  .module-banner .mini-fill{height:100%; background:var(--accent); border-radius:6px;}
+  .module-banner .meta-text{font-size:12.5px; color:var(--text-dim); font-weight:600;}
+  .banner-admin{position:absolute; top:16px; right:16px; z-index:2; display:none; gap:8px;}
+  .admin-mode .banner-admin{display:flex;}
+
+  .player-wrap{margin-top:28px;}
+  .player-card{position:relative; border-radius:var(--radius-lg); overflow:hidden; background:radial-gradient(circle at 30% 20%, #1f1c0a, var(--bg-elev) 60%); border:1px solid var(--border); aspect-ratio:16/7.2; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-card);}
+  .player-card .grid-overlay{position:absolute; inset:0; opacity:.5; background-image:linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size:42px 42px; mask-image:radial-gradient(circle at 50% 50%, black, transparent 72%); animation:ambientDrift 14s ease-in-out infinite;}
+  .play-btn{position:relative; z-index:1; width:76px; height:76px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-ink); border:none; box-shadow:0 10px 30px -8px rgba(246,201,14,0.55), 0 0 0 0 rgba(246,201,14,0.4); transition:transform .15s ease, box-shadow .3s ease; animation:popIn .4s cubic-bezier(.2,.8,.2,1) .1s backwards;}
+  .play-btn:hover{transform:scale(1.07); box-shadow:0 10px 30px -8px rgba(246,201,14,0.55), 0 0 0 10px rgba(246,201,14,0.12);}
+  .play-btn svg{width:28px; height:28px; margin-left:3px;}
+
+  .lesson-meta{margin-top:22px;}
+  .lesson-meta h2{font-size:21px; font-weight:800; margin:0 0 10px; letter-spacing:-0.01em;}
+  .lesson-meta p{font-size:14px; line-height:1.65; color:var(--text-dim); max-width:640px; margin:0;}
+  .lesson-actions{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .action-btn{display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:var(--radius-sm); font-size:13.5px; font-weight:700; border:none; text-decoration:none;}
+  .action-btn svg{width:16px; height:16px;}
+  .action-primary{background:var(--accent); color:var(--accent-ink); transition:transform .15s ease, box-shadow .15s ease, background .15s ease;}
+  .action-primary:hover{background:#ffd93d; transform:translateY(-2px); box-shadow:0 10px 20px -10px rgba(246,201,14,0.5);}
+  .action-complete{background:var(--bg-elev-2); color:var(--text); border:1px solid var(--border); transition:border-color .15s ease, transform .15s ease;}
+  .action-complete:hover{border-color:var(--text-faint); transform:translateY(-2px);}
+  .action-complete.done{background:rgba(79,209,165,0.12); color:var(--success); border-color:rgba(79,209,165,0.3);}
+
+  .lesson-panel{position:relative; overflow:hidden; margin-top:32px; background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-lg); padding:22px; box-shadow:var(--shadow-card);}
+  .lesson-panel::before{content:''; position:absolute; top:0; left:18px; right:18px; height:2.5px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--accent) 50%, transparent); opacity:.4;}
+  .lesson-panel > *{position:relative;}
+  .lesson-list-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .lesson-list-head h3{display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-size:15px; font-weight:800; letter-spacing:-0.01em; color:var(--text); margin:0;}
+  .lesson-list-head h3::before{content:''; width:13px; height:2px; border-radius:2px; background:var(--accent);}
+  .lesson-count-pill{font-size:10.5px; font-weight:800; letter-spacing:.03em; color:var(--text-faint); background:var(--bg-elev-2); padding:4px 10px; border-radius:20px;}
+  .lesson-row{position:relative; display:flex; align-items:center; gap:14px; padding:13px 14px 13px 18px; border-radius:var(--radius-md); background:var(--bg-elev-2); border:1px solid var(--border); margin-bottom:8px; cursor:pointer; transition:border-color .15s ease, background .15s ease, transform .15s ease; animation:fadeInUp .4s cubic-bezier(.2,.8,.2,1) backwards;}
+  .lesson-row:hover{border-color:var(--text-faint); transform:translateX(3px);}
+  .lesson-row.active{border-color:rgba(246,201,14,0.35); background:var(--accent-dim);}
+  .lesson-row.active::before{content:''; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--accent);}
+  .lesson-row .lnum{width:28px; height:28px; border-radius:50%; background:var(--bg-elev-2); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--text-dim); flex-shrink:0; transition:background .2s ease, color .2s ease;}
+  .lesson-row.active .lnum{background:var(--accent); color:var(--accent-ink);}
+  .lesson-row .check{width:18px; height:18px; border-radius:50%; border:1.5px solid var(--border); flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .lesson-row .check.done{background:var(--success); border-color:var(--success);}
+  .lesson-row .check.done svg{width:10px; height:10px; color:#06241a;}
+  .lesson-row .ltitle{flex:1; min-width:0; font-size:13.5px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lesson-row:nth-child(1){animation-delay:.02s;}
+  .lesson-row:nth-child(2){animation-delay:.06s;}
+  .lesson-row:nth-child(3){animation-delay:.1s;}
+  .lesson-row:nth-child(4){animation-delay:.14s;}
+  .lesson-row:nth-child(n+5){animation-delay:.18s;}
+  .lesson-row .admin-actions{display:none; gap:4px; flex-shrink:0;}
+  .admin-mode .lesson-row .admin-actions{display:flex;}
+  .icon-btn{width:24px; height:24px; border-radius:6px; border:none; background:transparent; color:var(--text-faint); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .icon-btn:hover{background:var(--bg-elev-2); color:var(--text);}
+  .icon-btn svg{width:13px; height:13px;}
+  .icon-btn.danger:hover{color:#ff8080;}
+
+  .add-lesson-row{display:none; align-items:center; gap:10px; width:100%; padding:13px 14px; border-radius:var(--radius-md); border:1.5px dashed var(--border); background:transparent; color:var(--text-faint); font-weight:700; font-size:13px;}
+  .admin-mode .add-lesson-row{display:flex;}
+  .add-lesson-row:hover{border-color:var(--accent); color:var(--accent);}
+  .add-lesson-row svg{width:14px; height:14px;}
+
+  .nav-controls{display:flex; justify-content:space-between; margin-top:24px; gap:12px;}
+  .nav-btn{display:flex; align-items:center; gap:8px; padding:10px 16px; border-radius:var(--radius-sm); background:var(--bg-elev); border:1px solid var(--border); color:var(--text-dim); font-size:13px; font-weight:600; flex:1;}
+  .nav-btn:hover{color:var(--text); border-color:var(--text-faint);}
+  .nav-btn.end{justify-content:flex-end; text-align:right;}
+  .nav-btn:disabled{opacity:.35; pointer-events:none;}
+  .nav-btn svg{width:14px; height:14px; flex-shrink:0;}
+  .nav-btn .lbl{font-size:10.5px; color:var(--text-faint); font-weight:700; text-transform:uppercase; letter-spacing:.03em; display:block;}
+
+  .empty-state{display:flex; flex-direction:column; align-items:center; justify-content:center; height:60vh; text-align:center; color:var(--text-faint); gap:14px; padding:40px;}
+  .empty-state .icon-wrap{width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 42%, rgba(246,201,14,0.12), transparent 72%); box-shadow:0 0 0 1px var(--border) inset;}
+  .empty-state svg{width:40px; height:40px; color:var(--text-faint);}
+  .empty-state h2{font-size:17px; color:var(--text-dim);}
+  .empty-state p{font-size:13px; max-width:320px;}
+
+  /* ---------- login ---------- */
+  .login-screen{position:relative; height:100%; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg); overflow:hidden;}
+  .login-screen::before{content:''; position:absolute; inset:-10%; background:radial-gradient(900px 500px at 50% -10%, rgba(246,201,14,0.11), transparent 60%), radial-gradient(500px 400px at 85% 90%, rgba(246,201,14,0.05), transparent 65%); animation:ambientDrift 16s ease-in-out infinite; pointer-events:none;}
+  .login-card{position:relative; width:100%; max-width:380px; background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-lg); padding:38px 34px; box-shadow:var(--shadow-card); animation:fadeInUp .5s cubic-bezier(.2,.8,.2,1) backwards; overflow:hidden;}
+  .login-card::before{content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, transparent, var(--accent), transparent);}
+  .login-card .mark{display:flex; align-items:center; gap:10px; margin-bottom:22px;}
+  .login-card .mark .dot{width:10px; height:10px; border-radius:3px; background:var(--accent); box-shadow:0 0 0 4px var(--accent-dim);}
+  .login-card .mark .name{font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:-0.01em;}
+  .login-card .mark .name .pro{color:var(--accent);}
+  .login-card h2{font-size:21px; font-weight:800; margin:0 0 6px; letter-spacing:-0.01em;}
+  .login-card p.sub{font-size:13px; color:var(--text-dim); margin:0 0 26px; line-height:1.5;}
+  .login-field{margin-bottom:14px;}
+  .login-field label{display:block; font-size:12px; font-weight:700; color:var(--text-dim); margin-bottom:6px;}
+  .login-field input{width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-sm); padding:11px 13px; font-size:13.5px; font-family:inherit; outline:none; transition:border-color .15s ease, box-shadow .15s ease;}
+  .login-field input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-dim);}
+  .login-error{font-size:12.5px; color:#ff8a8a; margin:-4px 0 14px; display:none;}
+  .login-error.show{display:block;}
+  .login-submit{width:100%; padding:12px; border-radius:var(--radius-sm); background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:14px; border:none; margin-top:6px; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;}
+  .login-submit:hover{background:#ffd93d; transform:translateY(-2px); box-shadow:0 10px 22px -10px rgba(246,201,14,0.55);}
+  .login-hint{margin-top:20px; font-size:11.5px; color:var(--text-faint); text-align:center; line-height:1.6;}
+
+  .sidebar-footer{padding:12px 16px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .sidebar-footer .who{display:flex; align-items:center; gap:9px; min-width:0;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:var(--accent-dim); color:var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:11.5px; font-weight:800; flex-shrink:0; box-shadow:0 0 0 1px rgba(246,201,14,0.2) inset;}
+  .sidebar-footer .who-text{min-width:0;}
+  .sidebar-footer .who .lbl{font-size:9.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); font-weight:700;}
+  .sidebar-footer .who .email{font-size:12px; color:var(--text-dim); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px;}
+  .logout-btn{display:flex; align-items:center; gap:6px; background:transparent; border:1px solid var(--border); color:var(--text-faint); font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:var(--radius-sm); flex-shrink:0;}
+  .logout-btn svg{width:12px; height:12px; flex-shrink:0;}
+  .logout-btn:hover{color:var(--text); border-color:var(--text-faint);}
+  .sidebar.collapsed .sidebar-footer{justify-content:center; padding:12px 8px;}
+  .sidebar.collapsed .sidebar-footer .who-text{display:none;}
+  .sidebar.collapsed .logout-btn span{display:none;}
+
+  .mobile-menu-btn{display:none; width:36px; height:36px; align-items:center; justify-content:center; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-elev-2); color:var(--text); flex-shrink:0;}
+  .mobile-menu-btn svg{width:18px; height:18px;}
+  .mobile-nav-overlay{display:none;}
+
+  @media (max-width: 760px){
+    .sidebar{position:fixed; z-index:50; height:100%; width:280px; min-width:280px; transform:translateX(-100%); transition:transform .25s ease; box-shadow:20px 0 50px -24px rgba(0,0,0,.8);}
+    .sidebar.mobile-open{transform:translateX(0);}
+    .sidebar.collapsed{width:280px; min-width:280px;}
+    .collapse-btn{display:none;}
+    .mobile-menu-btn{display:flex;}
+    .mobile-nav-overlay{display:block; position:fixed; inset:0; z-index:45; background:rgba(5,5,6,.72); opacity:0; pointer-events:none; transition:opacity .2s ease;}
+    .mobile-nav-overlay.open{opacity:1; pointer-events:auto;}
+    .app{overflow:hidden;}
+    .content{width:100%; margin-left:0;}
+    .catalog-wrap, .module-wrap{padding:22px;}
+    .topbar{padding:14px 16px; gap:10px; justify-content:flex-start;}
+    .topbar-right{margin-left:auto; gap:8px;}
+    .crumb{min-width:0;}
+    .crumb .here{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+    .lesson-counter{display:none;}
+    .panel-btn{padding:9px 11px;}
+    .catalog-head{align-items:flex-start;}
+    .catalog-head h1{font-size:28px;}
+    .stat-row{width:100%; gap:8px;}
+    .stat-chip{min-width:0; flex:1; padding:10px;}
+    .cover-grid{grid-template-columns:1fr;}
+    .module-banner{padding:28px 22px;}
+    .module-banner h1{font-size:25px;}
+    .nav-controls{flex-direction:column;}
+    .nav-btn, .nav-btn.end{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen" style="display:none;"></div>
+
+<div class="app" id="appRoot" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-top">
+        <div class="mark">
+          <span class="dot"></span>
+          <span class="name display">Commerce<span class="pro"> Pro</span></span>
+        </div>
+        <button class="collapse-btn" id="collapseBtn" title="Recolher menu" aria-label="Recolher menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      </div>
+      <div class="tagline">Plataforma de aulas</div>
+    </div>
+
+    <div class="overall">
+      <div class="row"><span>Seu progresso</span><b id="overallPct">0%</b></div>
+      <div class="track"><div class="fill" id="overallFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="admin-switch">
+      <span>Modo Admin</span>
+      <button class="switch" id="adminSwitch" aria-label="Alternar modo admin"><span class="knob"></span></button>
+    </div>
+
+    <nav class="nav-scroll" id="sidebarNav"></nav>
+
+    <div class="sidebar-footer">
+      <div class="who">
+        <span class="avatar" id="sidebarAvatar">—</span>
+        <div class="who-text">
+          <div class="lbl">Conectado como</div>
+          <div class="email" id="sidebarEmail">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sair</span></button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="topbar-right">
+        <div class="lesson-counter" id="lessonCounter"></div>
+        <button class="panel-btn" id="openPanelBtn" data-action="open-panel"></button>
+      </div>
+    </header>
+    <div class="main-scroll"><div id="mainArea"></div></div>
+  </main>
+</div>
+
+<div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true"></div>
+<div class="panel-overlay" id="panelOverlay" data-action="close-panel"></div>
+<aside class="mypanel" id="myPanel">
+  <div class="mypanel-head">
+    <h2>Meu Painel</h2>
+    <button class="mypanel-close" id="panelCloseBtn" data-action="close-panel" aria-label="Fechar painel"></button>
+  </div>
+  <div class="mypanel-tabs" id="panelTabs"></div>
+  <div class="mypanel-body" id="panelBody"></div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- icons ---------------- */
+  const ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h3v-6h6v6h3a1 1 0 0 0 1-1v-9"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    arrowL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    arrowR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2s-.2-1.5-.8-2.1c-.8-.8-1.7-.8-2.1-.9C15.9 4 12 4 12 4h0s-3.9 0-6.7.2c-.4 0-1.3.1-2.1.9-.6.6-.8 2.1-.8 2.1S2.2 9 2.2 10.8v1.4c0 1.8.2 3.6.2 3.6s.2 1.5.8 2.1c.8.8 1.9.8 2.3.9 1.7.2 7.2.2 7.2.2s3.9 0 6.7-.2c.4 0 1.3-.1 2.1-.9.6-.6.8-2.1.8-2.1s.2-1.8.2-3.6v-1.4c0-1.8-.2-3.6-.2-3.6ZM9.9 14.6V8.9l5.4 2.9-5.4 2.8Z"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 2 5 6 5 10 0 2-.5 3.6-1.2 5l-1.3-1.1c.5-1.1.8-2.4.8-3.9 0-3-1.4-6.1-3.3-8-1.9 1.9-3.3 5-3.3 8 0 1.5.3 2.8.8 3.9L8.2 17C7.5 15.6 7 14 7 12c0-4 2-8 5-10Zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM6 17c-.8.9-1.2 2.3-1.2 3.6 1.4 0 2.8-.5 3.7-1.3L6 17Zm12 0-2.5 2.3c.9.8 2.3 1.3 3.7 1.3 0-1.3-.4-2.7-1.2-3.6Z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z"/></svg>',
+    megaphone: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l2.5 5h2l-1.6-5H10l9 3V6l-9 3H6a1 1 0 0 0-1 1v0H3Zm9-1.7 6-2v11.4l-6-2V8.3Z"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10 10 10 0 0 0-10-10Zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6Zm0-9a3 3 0 1 0 3 3 3 3 0 0 0-3-3Z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H12v18H5.5A1.5 1.5 0 0 1 4 19.5v-15ZM12 3h6.5A1.5 1.5 0 0 1 20 4.5v15a1.5 1.5 0 0 1-1.5 1.5H12V3Z"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7V6a5 5 0 0 1 10 0v1h3a1 1 0 0 1 1 1l-1.2 12.1a2 2 0 0 1-2 1.9H6.2a2 2 0 0 1-2-1.9L3 8a1 1 0 0 1 1-1h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    clipboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4.5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.5"/><path d="M8.5 11.5l2 2 4.5-4.5"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c2-1.3 4-1.3 6 0s4 1.3 6 0v10c-2 1.3-4 1.3-6 0s-4-1.3-6 0Z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.3" fill="currentColor" stroke="none"/><path d="M2.5 3.5h2.4l2.2 11.3a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6l1.3-7.1H6"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3"/><path d="M16.5 6.5 19 9"/><path d="M13.5 9.5 16 12"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15 15 9"/><path d="M10.5 6.5 12 5a4 4 0 0 1 5.7 5.7l-1.5 1.5"/><path d="M13.5 17.5 12 19a4 4 0 0 1-5.7-5.7l1.5-1.5"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+    extlink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>'
+  };
+  const MODULE_ICONS = [ICON.rocket, ICON.chart, ICON.megaphone, ICON.target, ICON.book, ICON.bag];
+  const GRADIENTS = [
+    ["#2b2200", "#f6c90e"],
+    ["#1a1a1d", "#f6c90e"],
+    ["#3a0f1f", "#f6c90e"],
+    ["#0f2e2a", "#f6c90e"],
+    ["#241b3a", "#f6c90e"],
+    ["#1b2a12", "#f6c90e"]
+  ];
+
+  function hashStr(s){
+    let h = 0;
+    for(let i=0;i<s.length;i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+    return h;
+  }
+  function coverStyleFor(mod){
+    const h = hashStr(mod.id);
+    const grad = GRADIENTS[h % GRADIENTS.length];
+    const icon = MODULE_ICONS[h % MODULE_ICONS.length];
+    return { grad, icon };
+  }
+  // The sandboxed artifact page only loads images from data: URIs, so every
+  // cover is stored as a data: URI (seed covers embedded at build time,
+  // uploaded covers converted by FileReader).
+  function resolvedCoverUrl(mod){
+    return (mod.cover && mod.cover.dataUrl) || null;
+  }
+  // Emblem = the circular badge used in the sidebar/catalog/banner. When the
+  // module has a real uploaded cover it's shown inside the ring (contain, not
+  // cover, so the baked-in "MÓDULO 0X" text in the artwork never gets clipped);
+  // otherwise a deterministic gradient + icon stands in.
+  function emblemBgCss(mod){
+    const url = resolvedCoverUrl(mod);
+    if(url) return `background-image:url('${url}')`;
+    const { grad } = coverStyleFor(mod);
+    return `background-image:linear-gradient(135deg, ${grad[0]}, ${grad[1]})`;
+  }
+  function emblemIconHtml(mod){
+    if(resolvedCoverUrl(mod)) return "";
+    const { icon } = coverStyleFor(mod);
+    return icon;
+  }
+  function moduleNumLabel(mod){
+    const i = state.modules.findIndex(m => m.id === mod.id);
+    return String(i >= 0 ? i + 1 : 1).padStart(2, "0");
+  }
+
+  /* ---------------- state ---------------- */
+  const STORAGE_KEY = "commercepro_data_v11";
+
+  function seedData(){
+    return {
+      adminMode: false,
+      view: "catalog",
+      currentModuleId: null,
+      selectedLessonId: null,
+      journeySteps: [
+        { id: "j1", label: "Abrir loja no Mercado Livre", icon: "cart", completed: false },
+        { id: "j2", label: "Acessar o fornecedor", icon: "key", completed: false },
+        { id: "j3", label: "Fazer integração", icon: "link", completed: false },
+        { id: "j4", label: "Cadastrar produtos", icon: "box", completed: false },
+        { id: "j5", label: "Estratégias de divulgação", icon: "megaphone", completed: false }
+      ],
+      myTasks: [
+        { id: "t1", title: "Criar loja no Mercado Livre", completed: false },
+        { id: "t2", title: "Fazer integração com a ferramenta", completed: false },
+        { id: "t3", title: "Cadastrar primeiros produtos", completed: false }
+      ],
+      modules: [
+        {
+          id: "m1", title: "Seja Bem-Vindo", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw1%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw1%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw1%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw1%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw1%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw1%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw1%29%22%3E%0A%3Crect%20x%3D%2235%22%20y%3D%2229%22%20width%3D%2226%22%20height%3D%2242%22%20rx%3D%223%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2234%22%20width%3D%2216%22%20height%3D%2232%22%20rx%3D%222%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2250%22%20r%3D%222%22%20fill%3D%22url%28%23gdw1%29%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M72%2020%20L74.4%2026.4%20L81%2027.4%20L76.2%2032%20L77.6%2038.6%20L72%2035.2%20L66.4%2038.6%20L67.8%2032%20L63%2027.4%20L69.6%2026.4%20Z%22%20fill%3D%22url%28%23gdw1%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "l1", title: "Bem-Vindo ao Projeto Commerce Pro", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "l2", title: "Boas-Vindas à Commerce Pro", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m2", title: "Comece Aqui", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw2%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw2%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw2%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw2%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw2%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw2%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw2%29%22%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2228%22%20stroke-width%3D%223.6%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2233.5%22%20stroke-width%3D%221.1%22%20opacity%3D%220.4%22/%3E%3Cpath%20d%3D%22M44%2037%20L66%2050%20L44%2063%20Z%22%20fill%3D%22url%28%23gdw2%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m2l1", title: "Como funciona o projeto", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m2l2", title: "Como baixar o app fornecedor.io", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m2l3", title: "Meu relato sobre esse mercado", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m3", title: "Vendas Sem Estoque", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw3%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw3%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw3%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw3%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw3%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw3%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw3%29%22%3E%0A%3Cpath%20d%3D%22M29%2047%20L50%2036%20L71%2047%20L71%2070%20L50%2081%20L29%2070%20Z%22/%3E%3Cpath%20d%3D%22M29%2047%20L50%2058%20L71%2047%22/%3E%3Cpath%20d%3D%22M50%2058%20V81%22/%3E%3Cpath%20d%3D%22M67%2036%20C%2073%2030%2C%2077%2024%2C%2079%2018%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M71.5%2016.5%20L79.5%2017.5%20L77.5%2025.5%20Z%22%20fill%3D%22url%28%23gdw3%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m3l1", title: "O que é vender sem ter estoque?", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m3l2", title: "Entenda o passo a passo", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m4", title: "Mercado Livre", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw4%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw4%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw4%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw4%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw4%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw4%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw4%29%22%3E%0A%3Cpath%20d%3D%22M38%2040%20V29%20a12%2012%200%200%201%2024%200%20V40%22/%3E%3Crect%20x%3D%2227%22%20y%3D%2240%22%20width%3D%2246%22%20height%3D%2238%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M33%2052%20H67%22%20stroke-width%3D%222%22%20opacity%3D%220.4%22/%3E%3Cpath%20d%3D%22M43%2063%20L48%2068%20L58%2057%22%20stroke-width%3D%223.6%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m4l1", title: "Como abrir loja no Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l2", title: "Como fazer integração com o Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l3", title: "Como mudar endereço", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l4", title: "Cadastrar produtos no Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l5", title: "Minerando produtos", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l6", title: "Como criar uma logo pra sua loja", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m4l7", title: "Como precificar produtos através do Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m5", title: "Shopee", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw5%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw5%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw5%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw5%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw5%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw5%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw5%29%22%3E%0A%3Cpath%20d%3D%22M21%2023%20H30%20L38%2061%20H78%22/%3E%3Cpath%20d%3D%22M38%2061%20L84%2061%20L91%2036%20H44%22/%3E%3Cpath%20d%3D%22M55%2044%20L50%2061%20M66%2044%20L63%2061%20M77%2044%20L76%2061%22%20stroke-width%3D%222%22%20opacity%3D%220.5%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2280%22%20r%3D%225.6%22%20fill%3D%22url%28%23gdw5%29%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2280%22%20r%3D%225.6%22%20fill%3D%22url%28%23gdw5%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m5l1", title: "Introdução à Shopee (como funcionam as vendas sem estoque)", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l2", title: "Como criar loja na Shopee", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l3", title: "Como configurar endereço do fornecedor dentro da sua loja", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l4", title: "Como conectar o fornecedor na sua loja", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l5", title: "Como cadastrar produtos na Shopee", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l6", title: "Cuidados e alertas pra sua loja", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m5l7", title: "Como melhorar o anúncio dentro da sua loja Shopee", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m6", title: "Ferramenta Fornecedor", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw6%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw6%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw6%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw6%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw6%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw6%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw6%29%22%3E%0A%3Cg%20transform%3D%22rotate%2845%2050%2050%29%22%3E%3Crect%20x%3D%2246.5%22%20y%3D%2242%22%20width%3D%227%22%20height%3D%2230%22%20rx%3D%223.5%22/%3E%3Cpath%20d%3D%22M50%2042%20a13%2013%200%201%201%20-11.3%20-6.5%20l3.8%209%207.5%200%203.8%20-9%20a13%2013%200%200%201%20-3.8%206.5%22%20fill%3D%22url%28%23gdw6%29%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M44%2076%20a7%207%200%201%200%2012%200%20l-2.3%20-4%20-7.4%200%20z%22%20fill%3D%22url%28%23gdw6%29%22%20stroke%3D%22none%22/%3E%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m6l1", title: "Conhecendo o módulo", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l2", title: "Detalhamento das funcionalidades e ferramentas", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l3", title: "Como montar kits de produtos", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l4", title: "Como importar um pedido manual", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l5", title: "Como pegar o código de coleta no Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l6", title: "Como colocar produtos no Full na sua loja: passo a passo", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m6l7", title: "Como funciona a carteira do fornecedor", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m7", title: "Estratégias", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw7%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw7%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw7%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw7%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw7%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw7%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw7%29%22%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2229%22%20stroke-width%3D%223.4%22/%3E%3Cpath%20d%3D%22M50%2024%20V29%20M50%2071%20V76%20M24%2050%20H29%20M71%2050%20H76%22%20stroke-width%3D%222.6%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M50%2030%20L58%2050%20L50%2070%20Z%22%20fill%3D%22url%28%23gdw7%29%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M50%2030%20L42%2050%20L50%2070%20Z%22%20fill%3D%22none%22%20opacity%3D%220.5%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%223.2%22%20fill%3D%22%230d0c0a%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m7l1", title: "Estratégia 1: destrave sua reputação", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m7l2", title: "Estratégia 2: como se diferenciar de todos", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m7l3", title: "Como aquecer a loja nos primeiros dias (primeiras visitas)", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m7l4", title: "Como alavancar sua loja (visitas, vendas)", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m7l5", title: "Como funciona a competição no Mercado Livre", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m8", title: "Pós-Venda", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw8%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw8%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw8%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw8%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw8%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw8%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw8%29%22%3E%0A%3Cpath%20d%3D%22M27%2055%20a23%2023%200%200%201%2046%200%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2255%22%20width%3D%2212.5%22%20height%3D%2218%22%20rx%3D%224%22/%3E%3Crect%20x%3D%2264.5%22%20y%3D%2255%22%20width%3D%2212.5%22%20height%3D%2218%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M76.5%2061%20V67%20a10.5%2010.5%200%200%201%20-10.5%2010.5%20H58%22/%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2277.5%22%20r%3D%223.4%22%20fill%3D%22url%28%23gdw8%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m8l1", title: "Pós-venda: método de seleção e validação de fornecedores", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m9", title: "Comunidade", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw9%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw9%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw9%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw9%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw9%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw9%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw9%29%22%3E%0A%3Ccircle%20cx%3D%2263%22%20cy%3D%2240%22%20r%3D%229%22%20opacity%3D%220.55%22/%3E%3Cpath%20d%3D%22M48%2065%20a16%2016%200%200%201%2030%20-6%22%20opacity%3D%220.55%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2239%22%20r%3D%2211.5%22/%3E%3Cpath%20d%3D%22M20%2079%20a19.5%2019.5%200%200%201%2039%200%22%20/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m9l1", title: "Comunidade", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        },
+        {
+          id: "m10", title: "Gestão", cover: { dataUrl: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22bgw10%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2275%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23201a08%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c0c0d%22/%3E%0A%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22gdw10%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe066%22/%3E%0A%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23f6c90e%22/%3E%0A%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23caa008%22/%3E%0A%3C/linearGradient%3E%0A%3Cfilter%20id%3D%22glw10%22%20x%3D%22-60%25%22%20y%3D%22-60%25%22%20width%3D%22220%25%22%20height%3D%22220%25%22%3E%0A%3CfeGaussianBlur%20stdDeviation%3D%222.4%22%20result%3D%22b%22/%3E%0A%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%0A%3C/filter%3E%0A%3C/defs%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2246%22%20fill%3D%22url%28%23bgw10%29%22/%3E%0A%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240.5%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw10%29%22%20stroke-width%3D%220.8%22%20opacity%3D%220.35%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23gdw10%29%22%20stroke-width%3D%224.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23glw10%29%22%3E%0A%3Cpath%20d%3D%22M19%2073%20a31%2031%200%201%201%2062%200%22/%3E%3Cpath%20d%3D%22M26%2073%20V68%20M74%2073%20V68%20M50%2036%20V41%20M34%2044%20L37.5%2047.5%20M66%2044%20L62.5%2047.5%22%20stroke-width%3D%222.6%22%20opacity%3D%220.6%22/%3E%3Cpath%20d%3D%22M50%2073%20L64%2048%22%20stroke-width%3D%224.4%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2273%22%20r%3D%225%22%20fill%3D%22url%28%23gdw10%29%22%20stroke%3D%22none%22/%3E%0A%3C/g%3E%0A%3C/svg%3E" },
+          lessons: [
+            { id: "m10l1", title: "Anúncio premium ou clássico e frete grátis", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m10l2", title: "Como funciona custo e taxa", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false },
+            { id: "m10l3", title: "Imposto dentro do sistema do fornecedor", youtubeUrl: "", description: "Aguardando vídeo — adicione o link do YouTube no Modo Admin.", completed: false }
+          ]
+        }
+      ]
+    };
+  }
+
+  let state;
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state = raw ? JSON.parse(raw) : seedData();
+    if(!state || !Array.isArray(state.modules)) state = seedData();
+  }catch(e){ state = seedData(); }
+  const personalDefaults = seedData();
+  if(!Array.isArray(state.journeySteps)) state.journeySteps = personalDefaults.journeySteps;
+  if(!Array.isArray(state.myTasks)) state.myTasks = personalDefaults.myTasks;
+
+  let modulesVersion = 0;
+  function save(contentChanged = false){
+    if(contentChanged) modulesVersion++;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ /* armazenamento indisponível */ }
+    if(contentChanged && isAdminUser()) schedulePublish();
+  }
+
+  /* ---------- conteúdo compartilhado no banco de dados ---------- */
+  let lastPublished = null, publishTimer = null, publishing = false, publishQueued = false;
+  function sharedModules(){
+    return state.modules.map(m => ({ ...m, lessons: m.lessons.map(l => ({ ...l, completed: false })) }));
+  }
+  function schedulePublish(){
+    clearTimeout(publishTimer);
+    publishTimer = setTimeout(publishNow, 500);
+  }
+  async function publishNow(){
+    const auth = loadAuth();
+    if(!auth || !auth.admin) return;
+    if(publishing){ publishQueued = true; return; }
+    const payload = JSON.stringify({ modules: sharedModules() });
+    if(payload === lastPublished) return;
+    publishing = true;
+    try{
+      const res = await fetch("/api/public/content", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "save", email: auth.email, password: auth.pw, data: JSON.parse(payload) }) });
+      if(res.ok){ lastPublished = payload; }
+      else if(res.status === 401){ alert("Sua sessão de administrador expirou. Entre novamente."); clearAuth(); showLogin(); }
+      else { alert("Não foi possível salvar as alterações. Tente de novo."); }
+    }catch(e){ alert("Sem conexão. As alterações não foram salvas."); }
+    finally{
+      publishing = false;
+      if(publishQueued){ publishQueued = false; schedulePublish(); }
+    }
+  }
+  async function loadShared(){
+    const versionAtStart = modulesVersion;
+    try{
+      const res = await fetch("/api/public/content", { cache: "no-store" });
+      const json = await res.json();
+      if(res.ok && json && json.data && Array.isArray(json.data.modules)){
+        if(versionAtStart !== modulesVersion) return;
+        const done = {};
+        state.modules.forEach(m => m.lessons.forEach(l => { if(l.completed) done[l.id] = true; }));
+        const seededModules = seedData().modules;
+        state.modules = json.data.modules.map(m => {
+          const seeded = seededModules.find(x => x.id === m.id);
+          const cover = Object.prototype.hasOwnProperty.call(m, "cover") ? m.cover : (seeded && seeded.cover) || null;
+          return { ...m, cover, lessons: (m.lessons || []).map(l => ({ ...l, completed: !!done[l.id] })) };
+        });
+        lastPublished = JSON.stringify({ modules: sharedModules() });
+        if(state.currentModuleId && !getModule(state.currentModuleId)){ state.view = "catalog"; state.currentModuleId = null; state.selectedLessonId = null; }
+        try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+      }
+    }catch(e){ /* mantém o conteúdo local temporariamente */ }
+  }
+
+  function uid(prefix){ return prefix + Math.random().toString(36).slice(2,9); }
+  function escapeHtml(s){ return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function getModule(id){ return state.modules.find(m => m.id === id); }
+  function moduleProgress(mod){
+    const total = mod.lessons.length;
+    const done = mod.lessons.filter(l => l.completed).length;
+    return { total, done, pct: total ? Math.round(done/total*100) : 0 };
+  }
+  function allLessonsFlat(){
+    const out = [];
+    state.modules.forEach(m => m.lessons.forEach(l => out.push({ module: m, lesson: l })));
+    return out;
+  }
+
+  /* ---------------- dom refs ---------------- */
+  const sidebarNav = document.getElementById("sidebarNav");
+  const mainArea = document.getElementById("mainArea");
+  const crumbEl = document.getElementById("crumb");
+  const counterEl = document.getElementById("lessonCounter");
+  const overallPct = document.getElementById("overallPct");
+  const overallFill = document.getElementById("overallFill");
+  const adminSwitch = document.getElementById("adminSwitch");
+  const sidebar = document.getElementById("sidebar");
+  const loginScreen = document.getElementById("loginScreen");
+  const appRoot = document.getElementById("appRoot");
+  const sidebarEmail = document.getElementById("sidebarEmail");
+  const sidebarAvatar = document.getElementById("sidebarAvatar");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const collapseBtn = document.getElementById("collapseBtn");
+  const openPanelBtn = document.getElementById("openPanelBtn");
+  const panelOverlay = document.getElementById("panelOverlay");
+  const myPanel = document.getElementById("myPanel");
+  const panelCloseBtn = document.getElementById("panelCloseBtn");
+  const panelTabsEl = document.getElementById("panelTabs");
+  const panelBodyEl = document.getElementById("panelBody");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileNavOverlay = document.getElementById("mobileNavOverlay");
+
+  let panelOpen = false;
+  let panelTab = "tarefas";
+
+  /* ---------------- acesso de alunos e administrador ---------------- */
+  const AUTH_KEY = "commercepro_auth_v1";
+  const ACCESS_PASSWORD = "projeto";
+
+  function loadAuth(){
+    try{
+      const raw = localStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function isAdminUser(){ const a = loadAuth(); return !!(a && a.admin); }
+  function saveAuth(email, admin, pw){
+    try{ localStorage.setItem(AUTH_KEY, JSON.stringify(admin ? { email, admin: true, pw } : { email })); }catch(e){ /* armazenamento indisponível */ }
+  }
+  function clearAuth(){
+    try{ localStorage.removeItem(AUTH_KEY); }catch(e){ /* storage unavailable */ }
+  }
+
+  function renderLogin(){
+    loginScreen.innerHTML = `<div class="login-card">
+      <div class="mark">
+        <span class="dot"></span>
+        <span class="name display">Commerce<span class="pro"> Pro</span></span>
+      </div>
+      <h2>Acesse suas aulas</h2>
+      <p class="sub">Entre com o e-mail que você usou na compra e a senha de acesso enviada a você.</p>
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="loginEmail">E-mail (Gmail)</label>
+          <input type="email" id="loginEmail" placeholder="seunome@gmail.com" autocomplete="email" required>
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Senha de acesso</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <div class="login-error" id="loginError">E-mail ou senha incorretos.</div>
+        <button type="submit" class="login-submit">Entrar</button>
+      </form>
+      <div class="login-hint">Área exclusiva para alunos da Commerce Pro.</div>
+    </div>`;
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const errorEl = document.getElementById("loginError");
+      const btn = this.querySelector("button[type=submit]");
+      errorEl.classList.remove("show");
+      if(!email || !password){ errorEl.classList.add("show"); return; }
+      if(password.toLowerCase() === ACCESS_PASSWORD){
+        saveAuth(email, false);
+        state.adminMode = false;
+        showApp(email);
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Entrando...";
+      let ok = false;
+      try{
+        const res = await fetch("/api/public/content", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "check", email, password }) });
+        ok = res.ok;
+      }catch(err){ ok = false; }
+      btn.disabled = false; btn.textContent = "Entrar";
+      if(ok){ saveAuth(email, true, password); showApp(email); }
+      else { errorEl.classList.add("show"); }
+    });
+  }
+
+  function showLogin(){
+    appRoot.style.display = "none";
+    loginScreen.style.display = "flex";
+    renderLogin();
+  }
+
+  function initialsFromEmail(email){
+    if(!email) return "?";
+    const name = (email.split("@")[0] || email).trim();
+    const parts = name.split(/[.\-_ ]+/).filter(Boolean);
+    if(parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return name.slice(0, 2).toUpperCase() || "?";
+  }
+
+  function showApp(email){
+    loginScreen.style.display = "none";
+    appRoot.style.display = "flex";
+    sidebarEmail.textContent = email || "—";
+    sidebarAvatar.textContent = initialsFromEmail(email);
+    const admin = isAdminUser();
+    if(!admin) state.adminMode = false;
+    const sw = document.querySelector(".admin-switch");
+    if(sw) sw.style.display = admin ? "" : "none";
+    renderAll();
+    loadShared().then(renderAll);
+  }
+
+  logoutBtn.addEventListener("click", function(){
+    clearAuth();
+    showLogin();
+  });
+
+  function closeMobileNav(){
+    sidebar.classList.remove("mobile-open");
+    mobileNavOverlay.classList.remove("open");
+  }
+  mobileMenuBtn.addEventListener("click", function(){
+    sidebar.classList.remove("collapsed");
+    sidebar.classList.add("mobile-open");
+    mobileNavOverlay.classList.add("open");
+  });
+  mobileNavOverlay.addEventListener("click", closeMobileNav);
+
+  collapseBtn.addEventListener("click", function(){
+    state.sidebarCollapsed = !state.sidebarCollapsed;
+    save();
+    sidebar.classList.toggle("collapsed", !!state.sidebarCollapsed);
+    collapseBtn.title = state.sidebarCollapsed ? "Expandir menu" : "Recolher menu";
+  });
+
+
+  function renderOverall(){
+    const flat = allLessonsFlat();
+    const done = flat.filter(x => x.lesson.completed).length;
+    const pct = flat.length ? Math.round((done/flat.length)*100) : 0;
+    overallPct.textContent = pct + "%";
+    overallFill.style.width = pct + "%";
+  }
+
+  /* ---------------- sidebar ---------------- */
+  function renderSidebar(){
+    appRoot.classList.toggle("admin-mode", !!state.adminMode);
+    sidebar.classList.toggle("collapsed", !!state.sidebarCollapsed && window.innerWidth > 760);
+    adminSwitch.classList.toggle("on", !!state.adminMode);
+
+    let html = `<button class="nav-link ${state.view === "catalog" ? "active" : ""}" data-action="go-catalog">${ICON.home}<span>Catálogo</span></button>`;
+    html += `<div class="nav-section-label">Módulos</div>`;
+
+    state.modules.forEach((m, i) => {
+      const prog = moduleProgress(m);
+      html += `<div class="mini-module ${state.view === "module" && state.currentModuleId === m.id ? "active" : ""}" data-action="open-module" data-module="${m.id}" title="${escapeHtml(m.title)}">
+        <span class="mini-num">${String(i+1).padStart(2,"0")}</span>
+        <span class="mtitle">${escapeHtml(m.title)}</span>
+        <span class="mfrac">${prog.done}/${prog.total}</span>
+      </div>`;
+    });
+
+    html += `<button class="add-module-link" data-action="new-module-inline">${ICON.plus}<span>Novo módulo</span></button>`;
+    html += `<div id="sidebarFormSlot"></div>`;
+
+    sidebarNav.innerHTML = html;
+    renderOverall();
+  }
+
+  /* ---------------- catalog view ---------------- */
+  function renderCatalog(){
+    crumbEl.innerHTML = `<span class="here">Catálogo</span>`;
+    counterEl.textContent = state.modules.length ? `${state.modules.length} módulo${state.modules.length > 1 ? "s" : ""}` : "";
+
+    let cards = "";
+    state.modules.forEach((m, i) => {
+      const prog = moduleProgress(m);
+      cards += `<div class="cover-card" data-action="open-module" data-module="${m.id}">
+        <div class="panel-bg"></div>
+        <div class="panel-sheen"></div>
+        <div class="badge ${prog.total && prog.done === prog.total ? "is-done" : ""}">${prog.total && prog.done === prog.total ? ICON.check : ""}${prog.total && prog.done === prog.total ? "Concluído" : `${prog.total} aula${prog.total === 1 ? "" : "s"}`}</div>
+        <div class="admin-overlay">
+          <button class="cover-icon-btn" data-action="edit-module" data-module="${m.id}" title="Editar módulo">${ICON.pencil}</button>
+          <button class="cover-icon-btn" data-action="delete-module" data-module="${m.id}" title="Excluir módulo">${ICON.trash}</button>
+        </div>
+        <div class="emblem-wrap"><div class="emblem-ring" style="${emblemBgCss(m)}">${emblemIconHtml(m)}</div></div>
+        <div class="hover-cta">${ICON.play}<span>Ver módulo</span></div>
+        <div class="body">
+          <div class="module-tag">Módulo ${String(i+1).padStart(2,"0")}</div>
+          <h3>${escapeHtml(m.title)}</h3>
+          <div class="mini-track"><div class="mini-fill" style="width:${prog.pct}%"></div></div>
+        </div>
+      </div>`;
+    });
+
+    cards += `<div class="cover-card new-card" data-action="new-module-inline" id="newModuleCard">
+      <div class="new-inner">${ICON.plus}<span>Novo módulo</span></div>
+    </div>`;
+
+    const flat = allLessonsFlat();
+    const totalDone = flat.filter(x => x.lesson.completed).length;
+    const overallPctVal = flat.length ? Math.round(totalDone/flat.length*100) : 0;
+
+    mainArea.innerHTML = `<div class="catalog-wrap">
+      <div class="catalog-head">
+        <div>
+          <div class="kicker">Commerce Pro</div>
+          <h1>Seus módulos</h1>
+          <p>${state.modules.length ? "Escolha um módulo pra continuar de onde parou." : "Ative o Modo Admin e crie seu primeiro módulo."}</p>
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip"><span class="stat-icon">${ICON.book}</span><div><b>${state.modules.length}</b><span>Módulos</span></div></div>
+          <div class="stat-chip"><span class="stat-icon">${ICON.play}</span><div><b>${flat.length}</b><span>Aulas</span></div></div>
+          <div class="stat-chip"><span class="stat-icon">${ICON.check}</span><div><b>${overallPctVal}%</b><span>Concluído</span></div></div>
+        </div>
+      </div>
+      <div class="cover-grid" id="coverGrid">${cards}</div>
+    </div>`;
+  }
+
+  /* ---------------- module view ---------------- */
+  function firstIncompleteLesson(mod){
+    return mod.lessons.find(l => !l.completed) || mod.lessons[0] || null;
+  }
+
+  function playerBlock(lesson){
+    if(lesson.videoPath) return `<video class="lesson-video" id="lessonVideo" controls playsinline preload="metadata"></video><p class="video-status" id="videoStatus" role="status">Carregando vídeo...</p>`;
+    const id = youtubeId(lesson.youtubeUrl);
+    if(id) return `<div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1" title="${escapeHtml(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+    return `<div class="player-card"><p class="video-status">Vídeo ainda não adicionado.</p></div>`;
+  }
+
+  function renderModule(){
+    const mod = getModule(state.currentModuleId);
+    if(!mod){ state.view = "catalog"; save(); renderCatalog(); return; }
+
+    if(!state.selectedLessonId || !mod.lessons.some(l => l.id === state.selectedLessonId)){
+      const fl = firstIncompleteLesson(mod);
+      state.selectedLessonId = fl ? fl.id : null;
+    }
+    const lesson = mod.lessons.find(l => l.id === state.selectedLessonId) || null;
+    const prog = moduleProgress(mod);
+    const idx = lesson ? mod.lessons.findIndex(l => l.id === lesson.id) : -1;
+    const prev = idx > 0 ? mod.lessons[idx-1] : null;
+    const next = idx >= 0 && idx < mod.lessons.length - 1 ? mod.lessons[idx+1] : null;
+
+    crumbEl.innerHTML = `<button data-action="go-catalog">${ICON.home}<span>Catálogo</span></button><span class="sep">/</span><span class="here">${escapeHtml(mod.title)}</span>`;
+    counterEl.textContent = lesson ? `Aula ${idx+1} de ${mod.lessons.length}` : "";
+
+    let rows = "";
+    mod.lessons.forEach((l, i) => {
+      rows += `<div class="lesson-row ${l.id === state.selectedLessonId ? "active" : ""}" data-action="select-lesson" data-lesson="${l.id}">
+        <span class="lnum">${i+1}</span>
+        <span class="check ${l.completed ? "done" : ""}">${l.completed ? ICON.check : ""}</span>
+        <span class="ltitle">${escapeHtml(l.title)}</span>
+        <span class="admin-actions">
+          <button class="icon-btn" data-action="edit-lesson" data-lesson="${l.id}" title="Editar aula">${ICON.pencil}</button>
+          <button class="icon-btn danger" data-action="delete-lesson" data-lesson="${l.id}" title="Excluir aula">${ICON.trash}</button>
+        </span>
+      </div>`;
+    });
+
+    mainArea.innerHTML = `<div class="module-wrap">
+      <div class="module-banner">
+        <div class="panel-bg"></div>
+        <div class="panel-dots"></div>
+        <div class="banner-admin">
+          <button class="cover-icon-btn" data-action="edit-module" data-module="${mod.id}" title="Editar módulo">${ICON.pencil}</button>
+        </div>
+        <div class="inner">
+          <div class="banner-emblem" style="${emblemBgCss(mod)}">${emblemIconHtml(mod)}</div>
+          <div class="banner-text">
+            <div class="tag">Módulo ${moduleNumLabel(mod)}</div>
+            <h1>${escapeHtml(mod.title)}</h1>
+            <div class="meta-row">
+              <div class="mini-track"><div class="mini-fill" style="width:${prog.pct}%"></div></div>
+              <span class="meta-text">${prog.done}/${prog.total} aulas concluídas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${lesson ? `
+      <div class="player-wrap">
+        ${playerBlock(lesson)}
+        <div class="lesson-meta">
+          <h2>${escapeHtml(lesson.title)}</h2>
+          <p>${escapeHtml(lesson.description || "Sem descrição ainda.")}</p>
+        </div>
+        <div class="lesson-actions">
+          ${!lesson.videoPath && youtubeId(lesson.youtubeUrl) ? `<a class="action-btn action-primary" href="https://www.youtube.com/watch?v=${youtubeId(lesson.youtubeUrl)}" target="_blank" rel="noopener">${ICON.youtube}Assistir no YouTube</a>` : ""}
+          <button class="action-btn action-complete ${lesson.completed ? "done" : ""}" data-action="toggle-complete" data-lesson="${lesson.id}">
+            ${ICON.check}${lesson.completed ? "Aula concluída" : "Marcar como concluída"}
+          </button>
+        </div>
+        <div class="nav-controls">
+          <button class="nav-btn" data-action="select-lesson" data-lesson="${prev ? prev.id : ""}" ${prev ? "" : "disabled"}>
+            ${ICON.arrowL}<span><span class="lbl">Anterior</span>${prev ? escapeHtml(prev.title) : ""}</span>
+          </button>
+          <button class="nav-btn end" data-action="select-lesson" data-lesson="${next ? next.id : ""}" ${next ? "" : "disabled"}>
+            <span><span class="lbl">Próxima</span>${next ? escapeHtml(next.title) : ""}</span>${ICON.arrowR}
+          </button>
+        </div>
+      </div>` : ""}
+
+      <div class="lesson-panel">
+        <div class="lesson-list-head"><h3>Aulas do módulo</h3><span class="lesson-count-pill">${prog.total} aula${prog.total === 1 ? "" : "s"}</span></div>
+        ${rows}
+        <button class="add-lesson-row" data-action="add-lesson-inline">${ICON.plus}<span>Adicionar aula</span></button>
+        <div id="moduleFormSlot"></div>
+      </div>
+    </div>`;
+    if(lesson && lesson.videoPath) loadLessonVideo(lesson);
+  }
+
+  function renderMain(){
+    if(state.view === "module" && state.currentModuleId) renderModule();
+    else renderCatalog();
+  }
+
+  function renderAll(){ renderSidebar(); renderMain(); }
+
+  /* ---------------- meu painel ---------------- */
+  openPanelBtn.innerHTML = `${ICON.clipboard}<span>Meu Painel</span>`;
+  panelCloseBtn.innerHTML = ICON.close;
+
+  function renderPanelTabs(){
+    panelTabsEl.innerHTML = `
+      <button class="mypanel-tab ${panelTab === "tarefas" ? "active" : ""}" data-action="panel-tab" data-tab="tarefas">${ICON.clipboard}<span>Tarefas</span></button>
+      <button class="mypanel-tab ${panelTab === "jornada" ? "active" : ""}" data-action="panel-tab" data-tab="jornada">${ICON.flag}<span>Jornada</span></button>
+    `;
+  }
+
+  function renderPanelTarefas(){
+    const steps = state.journeySteps;
+    const stepsDone = steps.filter(s => s.completed).length;
+    const tasks = state.myTasks;
+    const tasksDone = tasks.filter(t => t.completed).length;
+    const tasksPct = tasks.length ? Math.round(tasksDone / tasks.length * 100) : 0;
+
+    let stepsHtml = steps.map(s => `
+      <div class="roadmap-item ${s.completed ? "done" : ""}">
+        <button class="chk ${s.completed ? "done" : ""}" data-action="toggle-step" data-step="${s.id}">${s.completed ? ICON.check : ""}</button>
+        <span class="ic">${ICON[s.icon] || ICON.target}</span>
+        <span class="lb" data-action="toggle-step" data-step="${s.id}">${escapeHtml(s.label)}</span>
+      </div>
+    `).join("");
+
+    let tasksHtml = tasks.length ? tasks.map((t, i) => `
+      <div class="task-row ${t.completed ? "done" : ""}">
+        <span class="num">${i + 1}</span>
+        <button class="chk ${t.completed ? "done" : ""}" data-action="toggle-task" data-task="${t.id}">${t.completed ? ICON.check : ""}</button>
+        <span class="ttl" data-action="toggle-task" data-task="${t.id}">${escapeHtml(t.title)}</span>
+        <button class="rm" data-action="delete-task" data-task="${t.id}" title="Remover">${ICON.close}</button>
+      </div>
+    `).join("") : `<div class="task-empty">Nenhuma tarefa ainda — adicione a primeira acima.</div>`;
+
+    panelBodyEl.innerHTML = `
+      <div class="roadmap-card">
+        <div class="roadmap-head">
+          <span class="lbl">${ICON.flag} Passo a passo completo</span>
+          <span class="roadmap-badge">${stepsDone}/${steps.length}</span>
+        </div>
+        ${stepsHtml}
+        <div class="roadmap-note">Siga a ordem — cada passo te deixa mais perto da primeira venda.</div>
+      </div>
+
+      <div>
+        <div class="mytasks-title">Minhas tarefas</div>
+        <div class="task-add">
+          <input type="text" id="newTaskInput" placeholder="Nova tarefa (ex: Postar story no Insta)">
+          <button data-action="add-task">${ICON.plus}</button>
+        </div>
+        <div class="task-progress">
+          <div class="track"><div class="fill" style="width:${tasksPct}%"></div></div>
+          <div class="cap">${tasksDone} de ${tasks.length} concluídas · ${tasksPct}%</div>
+        </div>
+        <div class="task-list">${tasksHtml}</div>
+      </div>
+
+      <div class="supplier-card" data-action="open-supplier">
+        <span class="ic">${ICON.key}</span>
+        <div class="tx">
+          <div class="t1">Entrar no Fornecedor</div>
+          <div class="t2">Login: e-mail da compra · Senha: 123456</div>
+        </div>
+        <span class="go">${ICON.extlink}</span>
+      </div>
+    `;
+  }
+
+  function renderPanelJornada(){
+    const total = allLessonsFlat().length;
+    const done = allLessonsFlat().filter(x => x.lesson.completed).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+
+    let modsHtml = state.modules.map(m => {
+      const p = moduleProgress(m);
+      return `
+        <div class="journey-mod-row">
+          <span class="nm">${escapeHtml(m.title)}</span>
+          <div class="tr track"><div class="fill" style="width:${p.pct}%"></div></div>
+          <span class="pc">${p.pct}%</span>
+        </div>
+      `;
+    }).join("");
+
+    panelBodyEl.innerHTML = `
+      <div class="journey-wrap">
+        <div class="journey-overall">
+          <div class="row"><span>Sua jornada no curso</span><b>${pct}%</b></div>
+          <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+        </div>
+        ${modsHtml}
+      </div>
+    `;
+  }
+
+  function renderPanelBody(){
+    if(panelTab === "jornada") renderPanelJornada();
+    else renderPanelTarefas();
+  }
+
+  function renderPanel(){
+    renderPanelTabs();
+    renderPanelBody();
+  }
+
+  function openPanel(){
+    panelOpen = true;
+    renderPanel();
+    panelOverlay.classList.add("open");
+    myPanel.classList.add("open");
+  }
+
+  function closePanel(){
+    panelOpen = false;
+    panelOverlay.classList.remove("open");
+    myPanel.classList.remove("open");
+  }
+
+  /* ---------------- forms ---------------- */
+  function fileToDataUrl(file, cb){
+    const reader = new FileReader();
+    reader.onload = () => cb(reader.result);
+    reader.readAsDataURL(file);
+  }
+
+  function newModuleFormHtml(formId){
+    return `<div class="inline-form">
+      <input type="text" placeholder="Título do módulo" id="${formId}-title">
+      <div class="file-row">
+        <label>📷 Escolher capa (opcional)<input type="file" accept="image/*" id="${formId}-file"></label>
+      </div>
+      <div class="cover-preview" id="${formId}-preview" style="display:none;"></div>
+      <div class="form-row">
+        <button class="btn btn-primary" data-action="save-new-module" data-form="${formId}">Salvar módulo</button>
+        <button class="btn btn-ghost" data-action="cancel-new-module">Cancelar</button>
+      </div>
+    </div>`;
+  }
+
+  function wireCoverInput(formId){
+    const input = document.getElementById(formId + "-file");
+    const preview = document.getElementById(formId + "-preview");
+    if(!input) return;
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if(!file) return;
+      fileToDataUrl(file, (dataUrl) => {
+        input.dataset.dataUrl = dataUrl;
+        preview.style.backgroundImage = `url('${dataUrl}')`;
+        preview.style.display = "block";
+      });
+    });
+  }
+
+  function showNewModuleForm(target){
+    const formId = "newModForm";
+    if(target === "sidebar"){
+      document.getElementById("sidebarFormSlot").innerHTML = newModuleFormHtml(formId);
+    }else{
+      const grid = document.getElementById("coverGrid");
+      const card = document.getElementById("newModuleCard");
+      const wrap = document.createElement("div");
+      wrap.className = "cover-card new-card-form";
+      wrap.innerHTML = newModuleFormHtml(formId);
+      if(card) card.replaceWith(wrap); else grid.appendChild(wrap);
+    }
+    wireCoverInput(formId);
+    const t = document.getElementById(formId + "-title");
+    if(t) t.focus();
+  }
+
+  function showEditModuleForm(moduleId){
+    const mod = getModule(moduleId);
+    if(!mod) return;
+    const formId = "editModForm";
+    const html = `<div class="inline-form" style="margin-top:14px;">
+      <input type="text" value="${escapeHtml(mod.title)}" id="${formId}-title">
+      <div class="file-row">
+        <label>📷 Trocar capa<input type="file" accept="image/*" id="${formId}-file"></label>
+        ${mod.cover && mod.cover.dataUrl ? `<button class="btn btn-ghost" data-action="remove-cover" data-module="${moduleId}">Remover capa</button>` : ""}
+      </div>
+      <div class="cover-preview" id="${formId}-preview" style="${resolvedCoverUrl(mod) ? `background-image:url('${resolvedCoverUrl(mod)}');` : "display:none;"}"></div>
+      <div class="form-row">
+        <button class="btn btn-primary" data-action="save-edit-module" data-module="${moduleId}" data-form="${formId}">Salvar</button>
+        <button class="btn btn-ghost" data-action="cancel-edit-module">Cancelar</button>
+      </div>
+    </div>`;
+
+    if(state.view === "catalog"){
+      const slot = document.getElementById("coverGrid");
+      let existing = document.getElementById("editModuleFormWrap");
+      if(existing) existing.remove();
+      const wrap = document.createElement("div");
+      wrap.id = "editModuleFormWrap";
+      wrap.style.gridColumn = "1 / -1";
+      wrap.innerHTML = html;
+      slot.appendChild(wrap);
+    }else{
+      const slot = document.getElementById("moduleFormSlot");
+      slot.innerHTML = html;
+    }
+    wireCoverInput(formId);
+  }
+
+  function showAddLessonForm(){
+    const slot = document.getElementById("moduleFormSlot");
+    if(!slot) return;
+    slot.innerHTML = `<div class="inline-form">
+      <input type="text" placeholder="Título da aula" id="newLessonTitle">
+      ${videoFields("new", null)}
+      <textarea placeholder="Descrição (opcional)" id="newLessonDesc"></textarea>
+      <div class="form-row">
+        <button class="btn btn-primary" data-action="save-new-lesson">Salvar aula</button>
+        <button class="btn btn-ghost" data-action="cancel-lesson-form">Cancelar</button>
+      </div>
+    </div>`;
+    wireVideoFields("new");
+    document.getElementById("newLessonTitle").focus();
+  }
+
+  function showEditLessonForm(lessonId){
+    const mod = getModule(state.currentModuleId);
+    const lesson = mod && mod.lessons.find(l => l.id === lessonId);
+    if(!lesson) return;
+    const slot = document.getElementById("moduleFormSlot");
+    slot.innerHTML = `<div class="inline-form">
+      <input type="text" value="${escapeHtml(lesson.title)}" id="editLessonTitle">
+      ${videoFields("edit", lesson)}
+      <textarea id="editLessonDesc">${escapeHtml(lesson.description || "")}</textarea>
+      <div class="form-row">
+        <button class="btn btn-primary" data-action="save-edit-lesson" data-lesson="${lessonId}">Salvar</button>
+        <button class="btn btn-ghost" data-action="cancel-lesson-form">Cancelar</button>
+      </div>
+    </div>`;
+    wireVideoFields("edit");
+  }
+
+  /* ---------------- vídeo das aulas ---------------- */
+  function youtubeId(value){
+    const text = String(value || "").trim();
+    if(/^[a-zA-Z0-9_-]{11}$/.test(text)) return text;
+    const m = text.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^"'\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([a-zA-Z0-9_-]{11})/i);
+    return m ? m[1] : null;
+  }
+  function videoFields(prefix, lesson){
+    const fileMode = !!(lesson && lesson.videoPath);
+    return `<div class="video-source">
+      <label><input type="radio" name="${prefix}VideoSource" value="youtube" ${fileMode ? "" : "checked"}>YouTube</label>
+      <label><input type="radio" name="${prefix}VideoSource" value="file" ${fileMode ? "checked" : ""}>Enviar vídeo</label>
+      </div>
+      <div id="${prefix}YoutubeField" ${fileMode ? "hidden" : ""}><label for="${prefix}LessonUrl">Link do YouTube</label><input type="text" inputmode="url" id="${prefix}LessonUrl" value="${escapeHtml(lesson && lesson.youtubeUrl || "")}" placeholder="https://www.youtube.com/watch?v=..."></div>
+      <div id="${prefix}FileField" ${fileMode ? "" : "hidden"}><label for="${prefix}LessonFile">Arquivo de vídeo · MP4, WebM ou MOV · até 500 MB</label><input type="file" id="${prefix}LessonFile" accept="video/mp4,video/webm,video/quicktime">${fileMode ? '<p class="video-status">Vídeo atual salvo. Selecione outro arquivo para substituí-lo.</p>' : ""}</div>
+      <p class="video-status" id="${prefix}UploadStatus" role="status"></p>`;
+  }
+  function wireVideoFields(prefix){
+    document.querySelectorAll(`input[name="${prefix}VideoSource"]`).forEach(radio => radio.addEventListener("change", () => {
+      const file = radio.value === "file";
+      document.getElementById(prefix + "FileField").hidden = !file;
+      document.getElementById(prefix + "YoutubeField").hidden = file;
+    }));
+  }
+  async function videoRequest(body){
+    const auth = loadAuth();
+    const res = await fetch("/api/public/videos", { method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({...body,email:auth && auth.email,password:auth && auth.admin ? auth.pw : ACCESS_PASSWORD}) });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "Não foi possível acessar o vídeo.");
+    return data;
+  }
+  async function loadLessonVideo(lesson){
+    const video = document.getElementById("lessonVideo");
+    const status = document.getElementById("videoStatus");
+    try{
+      const data = await videoRequest({action:"watch",path:lesson.videoPath});
+      if(!video || !video.isConnected) return;
+      video.src = data.url;
+      video.addEventListener("loadedmetadata", () => { status.textContent = ""; });
+      video.addEventListener("error", () => { status.textContent = "Não foi possível reproduzir este arquivo. Tente um vídeo MP4 compatível com seu navegador."; });
+    }catch(e){ if(status && status.isConnected) status.textContent = e.message; }
+  }
+  async function readLessonVideo(prefix, lesson, button){
+    const status = document.getElementById(prefix + "UploadStatus");
+    const source = document.querySelector(`input[name="${prefix}VideoSource"]:checked`).value;
+    const url = document.getElementById(prefix + "LessonUrl").value.trim();
+    if(source === "youtube"){
+      if(url && !youtubeId(url)){ status.textContent = "Informe um link válido do YouTube."; return null; }
+      return {youtubeUrl:url ? "https://www.youtube.com/watch?v=" + youtubeId(url) : "",videoPath:null};
+    }
+    const file = document.getElementById(prefix + "LessonFile").files[0];
+    if(!file){
+      if(lesson && lesson.videoPath) return {youtubeUrl:"",videoPath:lesson.videoPath};
+      status.textContent = "Selecione um arquivo de vídeo."; return null;
+    }
+    if(!["video/mp4","video/webm","video/quicktime"].includes(file.type) || file.size > 500 * 1024 * 1024 || !file.size){
+      status.textContent = "Use MP4, WebM ou MOV de até 500 MB."; return null;
+    }
+    const form = button.closest(".inline-form");
+    const controls = Array.from(form.querySelectorAll("input,textarea,button"));
+    controls.forEach(c => c.disabled = true);
+    try{
+      status.textContent = "Preparando envio...";
+      const data = await videoRequest({action:"upload",type:file.type,size:file.size});
+      await new Promise((resolve,reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT",data.url);
+        xhr.setRequestHeader("content-type",file.type);
+        xhr.upload.onprogress = e => { if(e.lengthComputable) status.textContent = `Enviando vídeo: ${Math.round(e.loaded/e.total*100)}%`; };
+        xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Falha ao enviar o vídeo. Tente novamente."));
+        xhr.onerror = () => reject(new Error("Conexão interrompida. Tente novamente."));
+        xhr.send(file);
+      });
+      status.textContent = "Vídeo enviado. Salvando aula...";
+      return {youtubeUrl:"",videoPath:data.path};
+    }catch(e){ status.textContent = e.message; return null; }
+    finally{ controls.forEach(c => c.disabled = false); }
+  }
+
+  /* ---------------- events ---------------- */
+  document.body.addEventListener("click", async function(e){
+    if(adminSwitch.contains(e.target)){
+      if(!isAdminUser()) return;
+      state.adminMode = !state.adminMode;
+      save(); renderSidebar(); renderMain();
+      return;
+    }
+
+    const el = e.target.closest("[data-action]");
+    if(!el) return;
+    const action = el.dataset.action;
+    const adminActions = ["new-module-inline","save-new-module","edit-module","save-edit-module","remove-cover","delete-module","add-lesson-inline","save-new-lesson","edit-lesson","save-edit-lesson","delete-lesson"];
+    if(adminActions.includes(action) && !isAdminUser()) return;
+
+    switch(action){
+      case "go-catalog":
+        closeMobileNav();
+        state.view = "catalog"; save(); renderAll();
+        break;
+
+      case "open-module":
+        closeMobileNav();
+        state.view = "module"; state.currentModuleId = el.dataset.module; state.selectedLessonId = null;
+        save(); renderAll();
+        break;
+
+      case "select-lesson":
+        if(!el.dataset.lesson) return;
+        state.selectedLessonId = el.dataset.lesson;
+        save(); renderModule();
+        break;
+
+      case "toggle-complete": {
+        const mod = getModule(state.currentModuleId);
+        const lesson = mod && mod.lessons.find(l => l.id === el.dataset.lesson);
+        if(lesson){ lesson.completed = !lesson.completed; save(); renderAll(); }
+        break;
+      }
+
+      case "new-module-inline":
+        showNewModuleForm(state.view === "catalog" ? "catalog" : "sidebar");
+        break;
+
+      case "cancel-new-module":
+        renderMain();
+        break;
+
+      case "save-new-module": {
+        const formId = el.dataset.form;
+        const title = document.getElementById(formId + "-title").value.trim();
+        if(!title) return;
+        const fileInput = document.getElementById(formId + "-file");
+        const dataUrl = fileInput && fileInput.dataset.dataUrl;
+        const mod = { id: uid("m"), title, cover: dataUrl ? { dataUrl } : null, lessons: [] };
+        state.modules.push(mod);
+        save(true); renderAll();
+        break;
+      }
+
+      case "edit-module":
+        showEditModuleForm(el.dataset.module);
+        break;
+
+      case "cancel-edit-module":
+        renderMain();
+        break;
+
+      case "save-edit-module": {
+        const mId = el.dataset.module;
+        const formId = el.dataset.form;
+        const mod = getModule(mId);
+        if(!mod) return;
+        const title = document.getElementById(formId + "-title").value.trim();
+        if(title) mod.title = title;
+        const fileInput = document.getElementById(formId + "-file");
+        const dataUrl = fileInput && fileInput.dataset.dataUrl;
+        if(dataUrl) mod.cover = { dataUrl };
+        save(true); renderAll();
+        break;
+      }
+
+      case "remove-cover": {
+        const mod = getModule(el.dataset.module);
+        if(mod){ mod.cover = null; save(true); renderAll(); }
+        break;
+      }
+
+      case "delete-module": {
+        const mId = el.dataset.module;
+        if(!confirm("Excluir este módulo e todas as suas aulas?")) return;
+        state.modules = state.modules.filter(m => m.id !== mId);
+        if(state.currentModuleId === mId){ state.currentModuleId = null; state.view = "catalog"; }
+        save(true); renderAll();
+        break;
+      }
+
+      case "add-lesson-inline":
+        showAddLessonForm();
+        break;
+
+      case "cancel-lesson-form":
+        renderModule();
+        break;
+
+      case "save-new-lesson": {
+        const mod = getModule(state.currentModuleId);
+        if(!mod) return;
+        const title = document.getElementById("newLessonTitle").value.trim();
+        const desc = document.getElementById("newLessonDesc").value.trim();
+        if(!title) return;
+        const video = await readLessonVideo("new", null, el);
+        if(!video) return;
+        const lesson = { id: uid("l"), title, ...video, description: desc, completed: false };
+        mod.lessons.push(lesson);
+        state.selectedLessonId = lesson.id;
+        save(true); clearTimeout(publishTimer); await publishNow(); renderAll();
+        break;
+      }
+
+      case "edit-lesson":
+        showEditLessonForm(el.dataset.lesson);
+        break;
+
+      case "save-edit-lesson": {
+        const mod = getModule(state.currentModuleId);
+        const lesson = mod && mod.lessons.find(l => l.id === el.dataset.lesson);
+        if(!lesson) return;
+        const title = document.getElementById("editLessonTitle").value.trim() || lesson.title;
+        const description = document.getElementById("editLessonDesc").value.trim();
+        const video = await readLessonVideo("edit", lesson, el);
+        if(!video) return;
+        Object.assign(lesson, {title,description,...video});
+        save(true); clearTimeout(publishTimer); await publishNow(); renderAll();
+        break;
+      }
+
+      case "delete-lesson": {
+        const mod = getModule(state.currentModuleId);
+        if(!mod) return;
+        if(!confirm("Excluir esta aula?")) return;
+        mod.lessons = mod.lessons.filter(l => l.id !== el.dataset.lesson);
+        if(state.selectedLessonId === el.dataset.lesson) state.selectedLessonId = null;
+        save(true); renderAll();
+        break;
+      }
+
+      case "open-panel":
+        openPanel();
+        break;
+
+      case "close-panel":
+        closePanel();
+        break;
+
+      case "panel-tab":
+        panelTab = el.dataset.tab;
+        renderPanel();
+        break;
+
+      case "toggle-step": {
+        const step = state.journeySteps.find(s => s.id === el.dataset.step);
+        if(step){ step.completed = !step.completed; save(); renderPanelTarefas(); }
+        break;
+      }
+
+      case "toggle-task": {
+        const task = state.myTasks.find(t => t.id === el.dataset.task);
+        if(task){ task.completed = !task.completed; save(); renderPanelTarefas(); }
+        break;
+      }
+
+      case "delete-task": {
+        state.myTasks = state.myTasks.filter(t => t.id !== el.dataset.task);
+        save(); renderPanelTarefas();
+        break;
+      }
+
+      case "add-task": {
+        const input = document.getElementById("newTaskInput");
+        const title = input && input.value.trim();
+        if(!title) return;
+        state.myTasks.push({ id: uid("t"), title, completed: false });
+        save(); renderPanelTarefas();
+        break;
+      }
+    }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && panelOpen) closePanel();
+    if(e.key === "Escape") closeMobileNav();
+  });
+
+  document.body.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target && e.target.id === "newTaskInput"){
+      const input = document.getElementById("newTaskInput");
+      const title = input && input.value.trim();
+      if(!title) return;
+      state.myTasks.push({ id: uid("t"), title, completed: false });
+      save(); renderPanelTarefas();
+    }
+  });
+
+  const existingAuth = loadAuth();
+  if(existingAuth && existingAuth.email){ showApp(existingAuth.email); }
+  else{ showLogin(); }
+})();
+</script>
+</body>
+</html>
