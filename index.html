@@ -1244,7 +1244,8 @@
       errorEl.classList.remove("show");
       if(!email || !password){ errorEl.classList.add("show"); return; }
       if(password.toLowerCase() === ACCESS_PASSWORD){
-        saveAuth(email, false);
+        // O e-mail do dono entra como administrador com a mesma senha de acesso.
+        saveAuth(email, email.toLowerCase() === ADMIN_EMAIL);
         state.adminMode = false;
         showApp(email);
         return;
