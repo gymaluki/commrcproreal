@@ -1165,7 +1165,7 @@
   const AUTH_KEY = "commercepro_local_auth_v1";
   const ACCESS_PASSWORD = "projeto";
   const ADMIN_EMAIL = "andreyhenriquev4@gmail.com";
-  const ADMIN_PASSWORD_SHA256 = "73b501bcff06676c83445b9f5c1b5c6270b648181a44799fbe82f4369fa01108";
+  const ADMIN_PASSWORD_SHA256 = "d959e45542c47a39f16b5e66d51eb2d37834d64d36051a5624ce5f3e6aafd5c5";
   async function validAdmin(email, password){
     if(email.toLowerCase() !== ADMIN_EMAIL || !window.crypto || !crypto.subtle) return false;
     const bytes = new TextEncoder().encode(password);
@@ -1243,9 +1243,9 @@
       const txt = document.getElementById("loginBtnText");
       errorEl.classList.remove("show");
       if(!email || !password){ errorEl.classList.add("show"); return; }
-      if(password.toLowerCase() === ACCESS_PASSWORD){
-        // O e-mail do dono entra como administrador com a mesma senha de acesso.
-        saveAuth(email, email.toLowerCase() === ADMIN_EMAIL);
+      // O e-mail do administrador só entra com a senha própria dele.
+      if(password.toLowerCase() === ACCESS_PASSWORD && email.toLowerCase() !== ADMIN_EMAIL){
+        saveAuth(email, false);
         state.adminMode = false;
         showApp(email);
         return;
