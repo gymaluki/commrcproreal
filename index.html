@@ -758,15 +758,34 @@
     .player-card{margin-top:16px;}
   }
   @media (max-width:860px){
-    .login-screen{align-items:flex-start; padding:20px 16px 28px;}
-    .login-wrap{grid-template-columns:minmax(0,1fr); gap:22px; max-width:450px;}
-    .login-hero{padding:22px 0 18px;}
-    .login-logo{width:min(208px,56vw);}
-    .login-brand h1{font-size:23px;}
+    .login-screen{align-items:flex-start; padding:14px 16px 20px; overflow-x:hidden; overscroll-behavior:none;}
+    .login-wrap{grid-template-columns:minmax(0,1fr); gap:16px; max-width:450px;}
+    .login-hero{padding:10px 0 12px; overflow:hidden;}
+    .login-orbit.o2{width:100%;}
+    .login-logo{width:min(168px,46vw);}
+    .login-brand h1{font-size:21px;}
     .login-points{display:none;}
-    .login-card{padding:28px 22px 24px; border-radius:24px;}
+    .login-card{padding:22px 20px 20px; border-radius:24px;}
     .login-card::before{left:22px; right:22px;}
-    .login-card h2{font-size:24px;}
+    .login-card h2{font-size:23px; margin-bottom:6px;}
+    .lc-eyebrow{margin-bottom:12px;}
+    .login-card p.sub{font-size:14px; margin-bottom:18px;}
+    .login-field{margin-bottom:12px;}
+    .login-field input{min-height:50px;}
+    .login-submit{min-height:52px;}
+    .login-hint{margin-top:14px;}
+  }
+  @media (max-width:860px) and (max-height:830px){
+    .login-logo{width:min(132px,38vw);}
+    .login-hero{padding:4px 0 8px;}
+    .login-brand h1{font-size:19px;}
+    .login-card p.sub{display:none;}
+    .login-hero::before{width:min(250px,64%);}
+    .login-orbit, .login-orbit.o2{width:min(290px,78%);}
+    .login-wrap{gap:12px;}
+    .login-hint{display:none;}
+    .login-card{padding:18px 18px 18px;}
+    .login-card h2{margin-bottom:16px;}
   }
   @media (max-width:760px){
     .mark .logo-full{width:150px;}
