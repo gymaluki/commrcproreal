@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário sazonal Mercado Livre</title>
+<meta name="claude:search" content="Roda interativa do ano com as datas sazonais para vender no Mercado Livre. Gire a roda ou clique num mês para ver as datas comerciais, os produtos que mais saem e quando montar estoque e subir anúncios. Visual escuro com amarelo e dourado em formato de roleta animada, tipo calendário de varejo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vendedor animado, direto, prático — "o que vender e quando".
+   IDEA: uma roleta do ano, como a roda de um painel de loja que gira até o mês.
+   PICTURE: roda grande de 12 fatias, cor = calor da demanda, pontos = datas, agulha fixa no topo.
+   COLOUR and TYPE: amarelo vivo dominante, azul-marinho de apoio, vermelho só para "hoje"; Archivo.
+   LAYOUT: título curto, roda + painel do mês lado a lado; empilha no celular. */
+:root{color-scheme:dark;--bg:#0e1017;--ink:#f5f3ea;--card:#181b25;--soft:#252a38;--line:#ffffff1f;--acc:#ff4d4d;--gold:#ffe600;--sel:#ffffff;--selink:#0e1017;
+--h1:#2a2f3d;--h2:#5b4a1f;--h3:#b9820f;--h4:#f2b100;--h5:#ffe600}
+body{background:radial-gradient(1200px 700px at 20% 0%,#1d2130 0%,var(--bg) 60%) fixed var(--bg)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:0;max-width:62ch;font-size:17px}
+.now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.now b{font-size:14px;margin-right:4px}
+header h1 em{font-style:normal;color:var(--gold)}
+.chip{border:0;font:700 14px Archivo,sans-serif;background:var(--gold);color:#0e1017;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip:focus-visible,.seg:focus-visible,.nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.count{background:var(--card);border-radius:14px;padding:10px 16px;font-size:15px;display:inline-flex;gap:8px;align-items:baseline;margin-top:14px}
+.count strong{font-size:26px;color:var(--acc);white-space:nowrap}
+</style>
+<section class="band" style="padding-bottom:8px"><div class="wrap">
+<header>
+<h1>Roda das datas que <em>vendem</em> no Mercado Livre</h1>
+<p>Gire a roda ou clique num mês: aparecem as datas, o que mais sai e o dia certo de montar estoque e subir o anúncio.</p>
+<div class="count" id="count"></div>
+<div class="now" id="now"></div>
+</header>
+</div></section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.wheelbox{position:relative;aspect-ratio:1;max-width:620px;width:100%;margin:0 auto}
+.wheelbox svg{width:100%;height:100%;display:block;overflow:visible}
+.rot{transition:transform .9s cubic-bezier(.2,.8,.2,1);transform-origin:300px 300px}
+.lab{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.seg{cursor:pointer;transition:fill .3s,opacity .4s;stroke:var(--bg);stroke-width:3}
+.seg:hover{opacity:.85}
+.mtxt{font:700 25px Archivo,sans-serif;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.mtxt.dk{fill:#0e1017}.mtxt.on{fill:var(--selink)}
+.seg[fill="var(--h5)"],.seg[fill="var(--h4)"]{filter:drop-shadow(0 0 10px #ffe60055)}
+.dot{fill:var(--bg);stroke:var(--ink);stroke-width:2;pointer-events:none}
+.today{fill:var(--acc);pointer-events:none}
+.ping{fill:none;stroke:var(--acc);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}
+.hub{fill:var(--card);stroke:#ffe60033;stroke-width:2}
+.hubm{font:800 46px Archivo,sans-serif;fill:var(--ink);text-anchor:middle}
+.hubs{font:500 19px Archivo,sans-serif;fill:var(--ink);text-anchor:middle;opacity:.75}
+.needle{fill:var(--acc)}
+.nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.nav button{border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px Archivo,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.legend{display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;margin-top:12px;flex-wrap:wrap}
+.legend i{width:22px;height:12px;border-radius:3px;display:inline-block}
+.panel{background:var(--card);border-radius:22px;padding:clamp(18px,2.6vw,30px);box-shadow:0 18px 40px -24px #0006}
+.panel h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;margin:0;font-weight:800}
+.heat{display:flex;gap:10px;align-items:center;margin:8px 0 4px;font-size:14px}
+.bars{display:flex;gap:3px}.bars span{width:16px;height:10px;border-radius:2px;background:var(--line)}.bars span.f{background:var(--gold)}
+.ev{border-top:1px solid var(--line);padding:16px 0 6px;animation:up .45s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.evh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.evh h3{margin:0;font-size:20px;line-height:1.2}
+.date{background:var(--gold);color:#0e1017;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.ev p{margin:6px 0 8px;font-size:15px;opacity:.85}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--soft);font-size:13px;padding:4px 10px;border-radius:999px}
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.prep div{border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.3}
+.prep b{display:block;font-size:15px;white-space:nowrap}
+.prep .past{opacity:.45}
+.note{font-size:13px;opacity:.7;margin-top:14px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.wheelbox{max-width:480px}}
+@media(max-width:420px){.prep{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:20px"><div class="wrap main">
+<div>
+<div class="wheelbox"><svg id="wheel" viewBox="0 0 600 600" role="group" aria-label="Roda dos meses"></svg></div>
+<div class="nav"><button id="prev" aria-label="Mês anterior">◀ Anterior</button><button id="next" aria-label="Próximo mês">Próximo ▶</button></div>
+<div class="legend">Demanda: <i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i> fraca → pico · <i style="background:var(--acc);width:12px;border-radius:50%"></i> hoje</div>
+</div>
+<article class="panel" id="panel" aria-live="polite"></article>
+</div></section>
+
+<script>
+{
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const AB=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const HEAT=[3,2,3,1,5,4,3,4,2,4,5,5];
+const E=[
+{m:0,d:'2027-01-10',lb:'jan inteiro',n:'Verão no auge',w:'Calor puxa tudo que refresca e tudo de praia e piscina.',p:['ventiladores','climatizadores','piscinas infláveis','caixas térmicas','moda praia','guarda-sol']},
+{m:0,d:'2027-01-25',lb:'fim de jan a fev',n:'Volta às aulas',w:'Lista de material sai em janeiro; o pico é na semana antes das aulas.',p:['mochilas','estojos','material escolar','lancheiras','garrafinhas','organizadores']},
+{m:1,d:'2027-02-09',lb:'6 a 10/fev',n:'Carnaval',w:'Compra de impulso e de última hora: prazo de entrega curto vende mais.',p:['fantasias','glitter e adereços','leques','pochetes','capa à prova d’água','copos e squeezes']},
+{m:2,d:'2027-03-08',lb:'8/mar',n:'Dia da Mulher',w:'Presentes pequenos e kits prontos.',p:['kits de beleza','maquiagem','bijuterias','bolsas','skincare']},
+{m:2,d:'2027-03-15',lb:'15/mar',n:'Dia do Consumidor',w:'Data de desconto: bom para girar estoque parado com combos.',p:['combos','kits','queima de estoque']},
+{m:2,d:'2027-03-28',lb:'28/mar',n:'Páscoa',w:'Quem faz chocolate caseiro compra material 3 a 4 semanas antes.',p:['formas de chocolate','embalagens e caixas','cestas','pelúcias de coelho','decoração']},
+{m:3,d:'2027-04-15',lb:'abr–mai',n:'Outono e primeiras frentes frias',w:'Mês mais fraco: hora de anunciar o Dia das Mães e testar produto de frio.',p:['mantas','roupa de cama','pijamas','garrafas térmicas']},
+{m:4,d:'2027-05-09',lb:'9/mai',n:'Dia das Mães',w:'Uma das maiores datas do varejo no ano. Casa, beleza e cozinha dominam.',p:['air fryer','cafeteiras','perfumes','joias','bolsas','kits de skincare','utensílios de cozinha']},
+{m:5,d:'2027-06-12',lb:'12/jun',n:'Dia dos Namorados',w:'Presente com cara de presente: embalagem bonita ajuda a converter.',p:['perfumes','relógios','fones','kits presente','canecas personalizadas','pelúcias']},
+{m:5,d:'2027-06-21',lb:'21/jun',n:'Começo do inverno',w:'Primeira onda de frio faz a busca disparar de um dia para o outro.',p:['aquecedores','cobertores','meias térmicas','jaquetas']},
+{m:5,d:'2027-06-24',lb:'jun inteiro',n:'Festa Junina',w:'Escolas, empresas e famílias compram decoração e roupa caipira.',p:['bandeirinhas','chapéu de palha','roupa caipira','pipoqueiras','decoração junina']},
+{m:6,d:'2027-07-10',lb:'jul',n:'Férias escolares',w:'Criança em casa: brinquedo e jogo saem o mês todo.',p:['brinquedos','jogos de tabuleiro','blocos de montar','games','itens de viagem']},
+{m:6,d:'2027-07-15',lb:'jul',n:'Inverno forte',w:'Pico do frio no Sul e Sudeste.',p:['aquecedores','edredons','umidificadores','botas','segunda pele']},
+{m:7,d:'2027-08-08',lb:'8/ago',n:'Dia dos Pais',w:'Ticket médio alto em ferramentas e eletrônicos.',p:['kits churrasco','ferramentas','relógios','carteiras','barbeadores','caixas de som']},
+{m:8,d:'2027-09-07',lb:'início de set',n:'Semana do Brasil',w:'Campanha de descontos do varejo em torno do 7 de setembro.',p:['promoções gerais','combos']},
+{m:8,d:'2027-09-15',lb:'15/set',n:'Dia do Cliente',w:'Mais uma data de cupom; use para aquecer anúncios antes do fim do ano.',p:['cupons','kits','fidelização']},
+{m:8,d:'2027-09-22',lb:'22/set',n:'Primavera',w:'Casa e jardim voltam, e o calor começa.',p:['jardinagem','vasos','sementes','ventiladores','roupas leves']},
+{m:9,d:'2027-10-12',lb:'12/out',n:'Dia das Crianças',w:'Brinquedo é a categoria rainha; estoque precisa chegar cedo.',p:['brinquedos','bicicletas','patinetes','bonecas','jogos educativos']},
+{m:9,d:'2027-10-31',lb:'31/out',n:'Halloween',w:'Cresce todo ano com festas e escolas.',p:['fantasias','maquiagem artística','decoração','baldes de doce']},
+{m:10,d:'2027-11-11',lb:'11/nov',n:'11.11',w:'Data de cupons em marketplaces; serve de aquecimento para a Black Friday.',p:['eletrônicos','acessórios de celular','cupons relâmpago']},
+{m:10,d:'2027-11-26',lb:'26/nov',n:'Black Friday',w:'A maior data do ano em volume. Preço e frete decidem.',p:['smartphones','smart TVs','eletroportáteis','notebooks','fones','games']},
+{m:10,d:'2027-11-29',lb:'29/nov',n:'Cyber Monday',w:'Repescagem da Black Friday, forte em tecnologia.',p:['informática','eletrônicos','acessórios']},
+{m:11,d:'2026-12-21',lb:'21/dez',n:'Começo do verão',w:'Volta a busca por tudo que refresca.',p:['ventiladores','piscinas','moda praia']},
+{m:11,d:'2026-12-25',lb:'25/dez',n:'Natal',w:'Pico de presentes. Depois do dia 18 o frete vira o problema.',p:['brinquedos','árvores e enfeites','pisca-pisca','kits presente','perfumes','eletrônicos']},
+{m:11,d:'2026-12-31',lb:'31/dez',n:'Réveillon',w:'Festa e roupa branca, compra rápida.',p:['roupa branca','taças','decoração de festa','luzes','baldes de gelo']}
+];
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const T=new Date();T.setHours(0,0,0,0);
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.getDate()+'/'+AB[d.getMonth()];
+const days=d=>Math.round((d-T)/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const svg=document.getElementById('wheel'),C=300,RO=285,RI=128,RL=212;
+const pt=(r,a)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
+const arc=(a0,a1)=>{const[x0,y0]=pt(RO,a0),[x1,y1]=pt(RO,a1),[x2,y2]=pt(RI,a1),[x3,y3]=pt(RI,a0);return`M${x0} ${y0}A${RO} ${RO} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 0 0 ${x3} ${y3}Z`};
+const angOf=d=>{const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return(d.getMonth()+(d.getDate()-.5)/dim)*30};
+
+let sel=T.getMonth(),R=0;
+const segs=MES.map((m,i)=>`<path class="seg" id="s${i}" d="${arc(i*30+.6,i*30+29.4)}" fill="var(--h${HEAT[i]})" tabindex="0" role="button" aria-label="${m}"></path>`).join('');
+const labs=AB.map((a,i)=>{const[x,y]=pt(RL,i*30+15);return`<g transform="translate(${x} ${y})"><g class="lab"><text class="mtxt" id="t${i}">${a[0].toUpperCase()+a.slice(1)}</text></g></g>`}).join('');
+const dots=E.map(e=>{const[x,y]=pt(RO-22,angOf(dt(e.d)));return`<circle class="dot" cx="${x}" cy="${y}" r="6"></circle>`}).join('');
+const[tx,ty]=pt(RO+2,angOf(T));
+svg.innerHTML=`<g class="rot" id="rot">${segs}${dots}<circle class="ping" cx="${tx}" cy="${ty}" r="9"></circle><circle class="today" cx="${tx}" cy="${ty}" r="9"></circle>${labs}</g>
+<circle class="hub" cx="300" cy="300" r="${RI-10}"></circle>
+<text class="hubm" x="300" y="300" id="hm"></text><text class="hubs" x="300" y="334" id="hs"></text>
+<path class="needle" d="M282 -6 L318 -6 L300 26 Z"></path>`;
+const rot=document.getElementById('rot');
+const setR=()=>{rot.style.transform=`rotate(${R}deg)`;document.querySelectorAll('.lab').forEach(l=>l.style.transform=`rotate(${-R}deg)`)};
+
+function pick(i,first){
+  sel=(i+12)%12;
+  const t=-(sel*30+15);let d=((t-R)%360+540)%360-180;R+=d;setR();
+  MES.forEach((_,k)=>{document.getElementById('s'+k).setAttribute('fill',k===sel?'var(--sel)':`var(--h${HEAT[k]})`);const t=document.getElementById('t'+k);t.classList.toggle('on',k===sel);t.classList.toggle('dk',HEAT[k]>=3)});
+  const ev=E.filter(e=>e.m===sel);
+  document.getElementById('hm').textContent=AB[sel][0].toUpperCase()+AB[sel].slice(1);
+  document.getElementById('hs').textContent=ev.length+(ev.length===1?' data':' datas');
+  const yr=sel===11?2026:2027;
+  document.getElementById('panel').innerHTML=`<h2>${MES[sel]} ${yr}</h2>
+  <div class="heat">Demanda <span class="bars">${[1,2,3,4,5].map(n=>`<span class="${n<=HEAT[sel]?'f':''}"></span>`).join('')}</span>${['','mês fraco','mês morno','mês bom','mês forte','pico do ano'][HEAT[sel]]}</div>
+  ${ev.map((e,k)=>{const D=dt(e.d),st=add(D,-60),an=add(D,-30),pk=add(D,-15);
+    const c=x=>x<T?'past':'';
+    return`<div class="ev" style="animation-delay:${k*.08}s"><div class="evh"><h3>${esc(e.n)}</h3><span class="date">${esc(e.lb)}</span></div>
+    <p>${esc(e.w)}</p><div class="tags">${e.p.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    <div class="prep"><div class="${c(st)}">Montar estoque<b>até ${fmt(st)}</b></div><div class="${c(an)}">Anúncio no ar<b>até ${fmt(an)}</b></div><div class="${c(pk)}">Pico de vendas<b>${fmt(pk)} → ${fmt(add(D,-2))}</b></div></div></div>`}).join('')}
+  <p class="note">Prazos de referência: estoque 60 dias antes, anúncio 30 dias antes (tempo de ganhar vendas e posição), pico nas 2 semanas anteriores por causa do frete. Datas móveis já calculadas para 2027.</p>`;
+}
+
+const up=E.map(e=>({e,D:dt(e.d)})).filter(o=>o.D>=T).sort((a,b)=>a.D-b.D);
+if(up[0]){const n=days(up[0].D);document.getElementById('count').innerHTML=`Próxima data: <span>${esc(up[0].e.n)}</span> <strong>${n===0?'é hoje':n===1?'amanhã':'em '+n+' dias'}</strong>`}
+const prep=up.filter(o=>add(o.D,-60)<=T);
+document.getElementById('now').innerHTML=prep.length?`<b>Hora de preparar agora:</b>`+prep.map(o=>`<button class="chip" data-m="${o.e.m}">${esc(o.e.n)}</button>`).join(''):'';
+document.getElementById('now').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b)pick(+b.dataset.m)});
+
+let justDragged=false;
+svg.addEventListener('click',ev=>{if(justDragged){justDragged=false;return}const s=ev.target.closest('.seg');if(s)pick(+s.id.slice(1))});
+svg.addEventListener('keydown',ev=>{const s=ev.target.closest('.seg');if(s&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(+s.id.slice(1))}});
+document.getElementById('prev').onclick=()=>pick(sel-1);
+document.getElementById('next').onclick=()=>pick(sel+1);
+document.addEventListener('keydown',ev=>{if(ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')pick(sel-1);if(ev.key==='ArrowRight')pick(sel+1)});
+
+let drag=null;
+svg.addEventListener('pointerdown',ev=>{const b=svg.getBoundingClientRect();drag={cx:b.left+b.width/2,cy:b.top+b.height/2,a:Math.atan2(ev.clientY-(b.top+b.height/2),ev.clientX-(b.left+b.width/2)),r0:R,moved:false}});
+window.addEventListener('pointermove',ev=>{if(!drag)return;const a=Math.atan2(ev.clientY-drag.cy,ev.clientX-drag.cx);const d=(a-drag.a)*180/Math.PI;if(Math.abs(d)>4){drag.moved=true;rot.style.transition='none';R=drag.r0+d;setR()}});
+window.addEventListener('pointerup',()=>{if(!drag)return;const m=drag.moved;drag=null;rot.style.transition='';if(m){justDragged=true;setTimeout(()=>justDragged=false,50);const i=Math.round((((-R-15)%360)+360)%360/30)%12;pick(i)}});
+
+R=-(sel*30+15)-360;setR();rot.getBoundingClientRect();
+requestAnimationFrame(()=>requestAnimationFrame(()=>pick(sel,true)));
+}
+</script>
+</body>
+</html>
