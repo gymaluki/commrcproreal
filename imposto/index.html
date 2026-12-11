@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa mental: imposto no Mercado Livre</title>
+<meta name="claude:search" content="Mapa mental sobre o imposto no Mercado Livre: a regra de não mexer nos 4%, como o imposto entra na conta do lucro, outros descontos do ML, como ajustar lucro negativo e exemplos. Visual escuro com amarelo, tema central com ramos dos dois lados.">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0d;--ink:#f5f3ea;--mut:#b9b6aa;--card:#1b1b1f;--line:#ffffff24;--gold:#f6c90e;--gold2:#ffe066}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#201a08 0%,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{margin:0;max-width:70ch;color:var(--mut);font-size:17px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 260px minmax(0,1fr);gap:0 56px;align-items:center;margin-top:44px}
+.side{display:flex;flex-direction:column;gap:22px}
+.node{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.node h2{margin:0 0 8px;font-size:17px;font-weight:800;line-height:1.25}
+.node ul{margin:0;padding-left:18px;color:#dcd9cf;font-size:15px}.node li{margin:3px 0}
+.node.key{background:#f6c90e14;border:1.5px solid var(--gold)}
+.node.key h2{color:var(--gold)}
+.left .node::after,.right .node::after{content:"";position:absolute;top:50%;width:56px;height:2px;background:var(--gold);opacity:.7}
+.left .node::after{right:-57px}.right .node::after{left:-57px}
+.root{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#caa008);color:#0c0c0d;font-weight:800;font-size:26px;line-height:1.15;text-align:center;padding:34px 20px;border-radius:18px;position:relative;z-index:1}
+@media(max-width:900px){.map{grid-template-columns:1fr;gap:22px}.root{order:-1}.left .node::after,.right .node::after{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Imposto no <em>Mercado Livre</em>: precisa preencher?</h1>
+<p class="lead">O imposto já vem calculado na ferramenta, então você não precisa preencher nada. Aqui está como ele entra na conta do lucro, os outros descontos do Mercado Livre e o que fazer quando o lucro fica negativo.</p>
+<div class="map">
+<div class="side left">
+<div class="node key"><h2>Regra principal: não mexa no 4%</h2><ul><li>O imposto já vem calculado na ferramenta</li><li>Não precisa preencher nada</li><li>Veio 3% ou 4%? Deixe como está</li><li>Só é editável se quiser margem extra</li></ul></div>
+<div class="node"><h2>Como o imposto entra na conta</h2><ul><li>É uma % sobre o preço de venda</li><li>Lucro = preço − custo − comissão ML − envio ML − imposto</li><li>Ex.: 4% de R$ 51,36 = R$ 2,05</li></ul></div>
+<div class="node"><h2>Outros descontos do ML</h2><ul><li>Clássico: comissão menor (~16–17%, estimada)</li><li>Premium: parcelado sem juros, comissão maior</li><li>Envio do ML cobrado mesmo abaixo de R$ 79</li><li>Frete: comprador paga ou grátis rápido</li></ul></div>
+</div>
+<div class="root">Imposto no<br>Mercado Livre</div>
+<div class="side right">
+<div class="node"><h2>Lucro negativo? Ajuste</h2><ul><li>Causa comum: frete ou tipo de anúncio</li><li>Suba o preço de venda</li><li>Use o lucro rápido (15% a 40%)</li><li>Pesquise a concorrência no ML</li></ul></div>
+<div class="node"><h2>Analise cada produto</h2><ul><li>Barato? Preço menor e frete por conta do comprador</li><li>Olhe a concorrência em todo produto</li><li>Use o ChatGPT como agente pra revisar o anúncio</li><li>No começo cadastre bastante; depois ~3 por dia</li></ul></div>
+<div class="node"><h2>Exemplos</h2><ul><li>Pilhas auditivas: R$ 41,41 com 5% → lucro R$ 2,07</li><li>Abridor de potes: R$ 51,36 com 30% → lucro R$ 15,41</li><li>Nos dois, imposto = 4% do preço</li></ul></div>
+</div>
+</div>
+</div>
+</body>
+</html>
