@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa mental: logo para o Mercado Livre</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#09090a;--card:#141415;--line:#2a2722;--ink:#f4f1ea;--mute:#a9a39a;--gold:#d4af5a;--gold2:#f3dc9a;--gold3:#9a7a2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 45%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:4px;padding-top:clamp(20px,3vw,40px)}
+.top h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+.top p{color:var(--mute);margin:12px 0 0;max-width:62ch}
+</style>
+<div id="fit"><div id="stage">
+<header class="band top">
+  <h1>Como criar a logo da sua loja <span class="gold">com Canva e ChatGPT</span></h1>
+  <p>O Canva cria a primeira versão e o ChatGPT deixa a logo mais profissional. São quatro etapas, do nome da loja até a logo no perfil do Mercado Livre.</p>
+</header>
+
+<style>
+#fit{overflow:hidden}#stage{transform-origin:top center}
+.map{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,260px) minmax(0,1fr);grid-template-areas:"a c b" "d c e";gap:32px 64px;padding-top:8px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.hub{grid-area:c;align-self:center;position:relative;z-index:1;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;padding:28px;background:radial-gradient(circle at 30% 25%,#2a2416,#0d0c0a 70%);border:1.5px solid var(--gold);box-shadow:0 0 0 8px rgba(212,175,90,.07),0 0 60px rgba(212,175,90,.18)}
+.hub svg{width:56px;height:56px;margin:0 auto 10px;display:block}
+.hub h2{font-size:24px}
+.hub small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.node{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px;transition:border-color .25s,transform .25s}
+.node:hover{border-color:var(--gold3);transform:translateY(-2px)}
+.n1{grid-area:a}.n2{grid-area:b}.n3{grid-area:d}.n4{grid-area:e}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px Outfit,sans-serif;color:#1a1408;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3))}
+.head h3{font-size:21px;font-weight:700}
+.head span{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.node ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.node li{position:relative;padding:7px 12px 7px 30px;border-radius:10px;background:#1b1b1c;font-size:15px;line-height:1.4}
+.node li::before{content:"";position:absolute;left:13px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.node li em{font-style:normal;color:var(--mute);font-size:13px}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:0 16px;border-radius:12px;border:1px solid var(--gold3);color:var(--gold2);text-decoration:none;font-weight:500;font-size:15px}
+.go:hover{background:rgba(212,175,90,.1)}
+.go:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media(max-width:820px){
+  .map{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "a" "b" "d" "e";gap:22px;padding-left:22px}
+  .map>svg{display:none}
+  .map::before{content:"";position:absolute;left:6px;top:40px;bottom:40px;width:2px;background:linear-gradient(var(--gold),var(--gold3) 60%,transparent)}
+  .hub{width:min(260px,100%);justify-self:center;margin-left:-22px}
+  .node::before{content:"";position:absolute;left:-21px;top:38px;width:16px;height:2px;background:var(--gold3)}
+}
+</style>
+<main class="band" style="padding-top:8px;padding-bottom:24px">
+  <div class="map" id="map">
+    <svg id="links" aria-hidden="true"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".5" stop-color="#d4af5a"/><stop offset="1" stop-color="#9a7a2f"/></linearGradient></defs><g id="paths"></g></svg>
+
+    <div class="hub" id="hub">
+      <div>
+        <svg viewBox="0 0 64 64" fill="none" stroke="url(#hg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset="1" stop-color="#b08a35"/></linearGradient></defs><path d="M8 30 32 10l24 20"/><path d="M15 25v27h34V25"/><path d="M24 34h16l-2 10H26z"/><path d="M28 34v-3a4 4 0 0 1 8 0v3"/></svg>
+        <h2 class="gold">Logo da sua loja</h2>
+        <small>para o Mercado Livre</small>
+      </div>
+    </div>
+
+    <section class="node n1" data-side="l">
+      <div class="head"><div class="num">1</div><h3>Preparar<span>antes de abrir qualquer ferramenta</span></h3></div>
+      <ul>
+        <li>Definir o nome da loja e o nicho</li>
+        <li>Escolher 2 ou 3 cores da marca</li>
+        <li>Separar o prompt abaixo</li>
+        <li>Trocar os colchetes pelo nome da loja</li>
+      </ul>
+    </section>
+
+    <section class="node n2" data-side="r">
+      <div class="head"><div class="num">2</div><h3>Canva<span>criar a primeira versão</span></h3></div>
+      <ul>
+        <li>Pesquisar "logo" nos modelos</li>
+        <li>Escolher um modelo do seu estilo</li>
+        <li>Trocar o nome, as cores e a fonte</li>
+        <li>Baixar a logo em PNG</li>
+      </ul>
+      <a class="go" href="https://www.canva.com/" target="_blank" rel="noopener">Abrir o Canva <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="node n3" data-side="l">
+      <div class="head"><div class="num">3</div><h3>ChatGPT<span>deixar mais profissional</span></h3></div>
+      <ul>
+        <li>Anexar a logo baixada do Canva</li>
+        <li>Colar o prompt junto com a imagem</li>
+        <li>Pedir ajustes até ficar premium</li>
+        <li>Conferir a grafia do nome na imagem</li>
+      </ul>
+      <a class="go" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir o ChatGPT <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="node n4" data-side="r">
+      <div class="head"><div class="num">4</div><h3>Finalizar e subir<span>checklist antes de publicar</span></h3></div>
+      <ul>
+        <li>Testar a logo em tamanho pequeno</li>
+        <li>Versão com fundo preto e transparente</li>
+        <li>Símbolo funcionando sozinho</li>
+        <li>Nada da marca do Mercado Livre</li>
+        <li>Subir em "Minha Página", como logo da loja</li>
+      </ul>
+      <a class="go" href="https://www.mercadolivre.com.br/landing/minha-pagina" target="_blank" rel="noopener">Abrir o Mercado Livre <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+</div></div>
+
+<style>
+.prompt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;align-items:start;border-top:1px solid var(--line)}
+.prompt h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+.prompt p{color:var(--mute);margin:12px 0 0}
+.tips{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.tips li{padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:15px}
+.tips b{color:var(--gold2);font-weight:500}
+.box{position:relative;background:var(--card);border:1px solid var(--gold3);border-radius:18px;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;color:#1a1408;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3))}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 Inter,sans-serif;color:#e8e3d8;max-height:520px;overflow:auto}
+.stackp{display:grid;gap:20px}
+pre mark{background:rgba(212,175,90,.18);color:var(--gold2);border-radius:4px;padding:0 3px}
+@media(max-width:820px){.prompt{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+<section class="band prompt">
+  <div>
+    <h2>O prompt para <span class="gold">copiar</span></h2>
+    <p>Troque só o nome destacado em dourado e cole no ChatGPT, junto com a logo que você baixou do Canva.</p>
+    <ul class="tips">
+      <li><b>Outro nicho?</b> A casa combina com loja de casa. Troque o símbolo por algo do seu segmento no prompt.</li>
+      <li><b>Grafia:</b> o ChatGPT às vezes erra letras do nome ao refazer a imagem. Confira antes de usar.</li>
+    </ul>
+  </div>
+  <div class="stackp">
+    <div class="box">
+      <div class="bar"><span>Prompt para o ChatGPT</span><button type="button" class="copy" data-t="p2">Copiar</button></div>
+<pre id="p2">Estou anexando a logo que criei para a minha loja <mark>[NOME DA SUA LOJA]</mark>. Use essa imagem como base e deixe a logo mais profissional, moderna e sofisticada, mantendo o mesmo conceito, o mesmo símbolo e o mesmo nome.
+A identidade visual deve transmitir confiança, qualidade, credibilidade, modernidade e sofisticação.
+
+Identidade visual:
+* Cores principais: preto absoluto, dourado metálico e branco.
+* Tipografia: refine a fonte para ficar moderna, elegante, encorpada e de fácil leitura.
+* Símbolo: mantenha a ideia do símbolo da imagem, deixando as linhas mais geométricas, os traços mais limpos e a aparência mais marcante.
+* Mantenha o nome da loja escrito exatamente igual ao da imagem, combinando branco e dourado metálico.
+
+Estilo da logo:
+* Design minimalista, premium e elegante.
+* Aparência de uma marca consolidada e profissional.
+* Composição equilibrada entre símbolo e tipografia.
+* Efeitos metálicos dourados sutis, sem exageros.
+* Acabamento visual de alta qualidade.
+
+Requisitos:
+* Logo em estilo vetorial.
+* Alta definição e excelente acabamento.
+* Fácil reconhecimento mesmo em tamanhos pequenos.
+* Adequada para loja virtual, marketplaces, embalagens e redes sociais.
+* Criar uma versão com fundo preto e outra com fundo transparente.
+* O símbolo também deve funcionar individualmente, sem o nome da marca.
+
+IMPORTANTE: Não incluir referências, símbolos ou identidade visual do Mercado Livre. Não adicionar slogans, frases ou textos extras. O único nome presente na logo deve ser o nome da loja.</pre>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  const map = document.getElementById('map');
+  const hub = document.getElementById('hub');
+  const g = document.getElementById('paths');
+  const draw = () => {
+    if (window.innerWidth <= 820) { g.innerHTML = ''; return; }
+    const m = map.getBoundingClientRect();
+    const k = m.width / map.offsetWidth || 1;
+    const h = hub.getBoundingClientRect();
+    const cx = (h.left + h.width / 2 - m.left) / k, cy = (h.top + h.height / 2 - m.top) / k, r = h.width / 2 / k;
+    let out = '';
+    for (const n of map.querySelectorAll('.node')) {
+      const b = n.getBoundingClientRect();
+      const left = n.dataset.side === 'l';
+      const x2 = ((left ? b.right : b.left) - m.left) / k;
+      const y2 = (b.top + b.height / 2 - m.top) / k;
+      const ang = Math.atan2(y2 - cy, x2 - cx);
+      const x1 = cx + Math.cos(ang) * r, y1 = cy + Math.sin(ang) * r;
+      const mx = (x1 + x2) / 2;
+      out += `<path d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="url(#gl)" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+      out += `<circle cx="${x2}" cy="${y2}" r="4" fill="#d4af5a"/>`;
+    }
+    g.innerHTML = out;
+  };
+  const fit = document.getElementById('fit');
+  const stage = document.getElementById('stage');
+  const frame = () => {
+    stage.style.transform = '';
+    fit.style.height = '';
+    if (window.innerWidth > 820) {
+      const sh = stage.offsetHeight;
+      const sc = Math.min(1, (window.innerHeight - 8) / sh);
+      stage.style.transform = `scale(${sc})`;
+      fit.style.height = (sh * sc) + 'px';
+    }
+    draw();
+  };
+  const ro = new ResizeObserver(frame);
+  ro.observe(map);
+  window.addEventListener('resize', frame);
+  window.addEventListener('load', frame);
+  if (document.fonts) document.fonts.ready.then(frame);
+
+  for (const btn of document.querySelectorAll('.copy')) {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.t);
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        btn.textContent = 'Copiado';
+      } catch (e) {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = 'Selecionado, use Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copiar'; }, 2200);
+    });
+  }
+}
+</script>
+</body>
+</html>
