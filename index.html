@@ -1893,6 +1893,12 @@
     return null;
   }
 
+  function upLabel(mod, up){
+    const d = lessonDur(up.lesson) ? " · " + fmtTime(lessonDur(up.lesson)) : "";
+    if(up.module.id === mod.id) return `A seguir${d}`;
+    const n = moduleNumLabel(up.module);
+    return `<span class="d-only">A seguir · Módulo ${n} · ${escapeHtml(up.module.title)}${d}</span><span class="m-only">A seguir · Módulo ${n}${d}</span>`;
+  }
   function lessonInfoHtml(mod, lesson){
     const idx = mod.lessons.findIndex(l => l.id === lesson.id);
     const prev = idx > 0 ? mod.lessons[idx-1] : null;
@@ -1911,7 +1917,7 @@
       ${up ? `<button class="upnext ${lesson.completed ? "ready" : ""}" data-action="open-lesson" data-module="${up.module.id}" data-lesson="${up.lesson.id}">
         <span class="un-play">${ICON.play}</span>
         <span class="un-body">
-          <span class="un-label">A seguir${up.module.id !== mod.id ? ` · Módulo ${moduleNumLabel(up.module)} · ${escapeHtml(up.module.title)}` : ""}${lessonDur(up.lesson) ? " · " + fmtTime(lessonDur(up.lesson)) : ""}</span>
+          <span class="un-label">${upLabel(mod, up)}</span>
           <span class="un-title">${escapeHtml(up.lesson.title)}</span>
         </span>
         <span class="un-go">${ICON.arrowR}</span>
