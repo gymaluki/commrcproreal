@@ -698,7 +698,7 @@
   @media (max-width:1100px){
     .search-btn{min-width:0;}
   }
-  @media (max-width:760px){
+  @media (max-width:760px), (max-width:960px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
     body{background:var(--stage);}
     .sidebar{position:fixed; z-index:50; height:100%; width:292px; min-width:292px; background:var(--bg); border-right:1px solid var(--border); transform:translateX(-100%); visibility:hidden; transition:transform .26s var(--ease), visibility 0s .26s; box-shadow:20px 0 60px -24px #000;}
     .sidebar.mobile-open{transform:translateX(0); visibility:visible; transition:transform .26s var(--ease);}
@@ -794,7 +794,7 @@
     .login-card{padding:18px 18px 18px;}
     .login-card h2{margin-bottom:16px;}
   }
-  @media (max-width:760px){
+  @media (max-width:760px), (max-width:960px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
     .mark .logo-full{width:150px;}
     .hero-side{flex-wrap:wrap; justify-content:center;}
     .hero-side .hero-stats{display:flex; gap:30px; width:100%; justify-content:center; text-align:center;}
@@ -844,6 +844,307 @@
   @media (max-width:760px) and (orientation:portrait){
     .player-shell.is-full .yt-frame.rot,.player-shell.fake-full .yt-frame.rot{position:absolute; left:50%; top:50%; width:100vh; width:100dvh; height:100vw; transform:translate(-50%,-50%) rotate(90deg);}
   }
+
+  /* ================= CELULAR =================
+     A mesma sala de cinema, agora no formato de aplicativo: uma barra fina no topo, o conteúdo e quatro abas
+     embaixo (Início, Aulas, Painel, Perfil). A luz dourada marca onde o aluno está. Nada aqui vale no computador.
+     "Celular" é tela de até 760px, ou celular deitado (tela de toque baixa, até 960px): o build troca a condição
+     de todos os blocos "(max-width:760px)" e do bloco "(phone-landscape)" — ver PHONE em build3.py. */
+  .tabbar,.m-brand,.m-title,.m-only,.m-flow,.overall-cap{display:none;}
+
+  @media (max-width:760px), (max-width:960px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+    :root{--top-h:52px; --tab-h:calc(58px + env(safe-area-inset-bottom, 0px)); --gut:16px;}
+    .m-only{display:inline;}
+    .d-only{display:none;}
+
+    /* ---------- moldura ---------- */
+    .topbar{min-height:var(--top-h); padding:0 var(--gut); gap:10px;}
+    .mobile-menu-btn,.topbar-right{display:none;}
+    .m-brand{display:flex; align-items:center; gap:10px; min-width:0;}
+    .m-brand img{display:block; width:42px; height:auto; filter:drop-shadow(0 4px 10px rgba(246,201,14,.22));}
+    .m-brand b{font-family:var(--font-display); font-size:16px; font-weight:800; letter-spacing:-.02em; white-space:nowrap;}
+    .app[data-view="module"] .m-brand{display:none;}
+    .app:not([data-view="module"]) .crumb{display:none;}
+    .crumb{flex:1; gap:8px; font-size:15.5px;}
+    .crumb button{width:40px; min-height:40px; margin-left:-10px; padding:0; justify-content:center; border:0; border-radius:12px; background:transparent; color:var(--text);}
+    .crumb button:active{background:rgba(255,255,255,.08);}
+    .crumb button > svg{display:none;}
+    .crumb .m-back{display:flex;}
+    .crumb .m-back svg{width:22px; height:22px;}
+    .crumb .here{display:flex; flex-direction:column; gap:1px; min-width:0; padding-left:0; line-height:1.2;}
+    .crumb .m-over{display:block; font-size:11.5px; font-weight:700; color:var(--text-faint); font-variant-numeric:tabular-nums;}
+    .crumb .here-t{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-display); font-weight:800; letter-spacing:-.015em;}
+    .main-scroll{background:var(--grain), radial-gradient(520px 300px at 86% -8%, rgba(246,201,14,.07), transparent 64%);}
+
+    /* ---------- abas ---------- */
+    .tabbar{position:relative; z-index:60; flex-shrink:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); height:var(--tab-h); padding:0 4px env(safe-area-inset-bottom, 0px); background:#09090b; border-top:1px solid var(--border);}
+    .tb{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; padding:0; border:0; background:none; color:#8d8d96; font-size:11px; font-weight:700; -webkit-tap-highlight-color:transparent; transition:color .15s ease;}
+    .tb svg{width:23px; height:23px; transition:transform .2s var(--ease);}
+    .tb:active svg{transform:scale(.9);}
+    .tb.on{color:var(--accent);}
+    .tb::before{content:''; position:absolute; top:-1px; left:50%; width:30px; height:3px; margin-left:-15px; border-radius:0 0 3px 3px; background:var(--accent); box-shadow:0 0 12px rgba(246,201,14,.8); opacity:0; transform:scaleX(.4); transition:opacity .18s ease, transform .22s var(--ease);}
+    .tb::after{content:''; position:absolute; top:0; left:50%; width:88px; height:46px; margin-left:-44px; background:radial-gradient(44px 40px at 50% 0, rgba(246,201,14,.22), transparent); opacity:0; transition:opacity .2s ease; pointer-events:none;}
+    .tb.on::before{opacity:1; transform:none;}
+    .tb.on::after{opacity:1;}
+    .toast{bottom:calc(var(--tab-h) + 14px);}
+
+    /* ---------- páginas das abas: Aulas, Painel e Perfil ficam entre o topo da tela e as abas ---------- */
+    .panel-overlay,.mobile-nav-overlay{display:none;}
+    .m-title{display:block; flex-shrink:0; font-family:var(--font-display); font-size:26px; font-weight:800; letter-spacing:-.025em; line-height:1.15;}
+
+    .search-overlay{top:0; right:0; left:0; bottom:var(--tab-h); padding:0; align-items:stretch; background:var(--stage); -webkit-backdrop-filter:none; backdrop-filter:none; transition:opacity .16s ease, visibility 0s .16s;}
+    .search-overlay.open{transition:opacity .16s ease;}
+    .search-box{max-width:none; max-height:none; height:100%; border:0; border-radius:0; background:var(--grain); box-shadow:none; transform:none; transition:none;}
+    .search-box .m-title{padding:16px var(--gut) 0;}
+    .search-field{min-height:50px; margin:14px var(--gut) 0; padding:0 14px; gap:10px; border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.04); transition:border-color .15s ease;}
+    .search-field:focus-within{border-color:var(--accent-line);}
+    .search-field > svg{width:18px; height:18px; color:var(--text-faint);}
+    .search-field:focus-within > svg{color:var(--accent);}
+    .search-field input{font-size:16px;}
+    .search-close{display:none;}
+    .search-filter.seg{align-self:stretch; margin:12px 0 4px; padding:0 var(--gut);}
+    .search-results{flex:1; padding:0 6px 20px;}
+    .sr-group{position:sticky; top:0; z-index:1; margin:0 -6px; padding:14px var(--gut) 8px; background:var(--stage); font-size:13px;}
+    .sr-item{min-height:52px; padding:8px 10px; -webkit-tap-highlight-color:transparent;}
+    .sr-item:active{background:rgba(255,255,255,.06);}
+    .sr-empty{padding:48px 24px;}
+
+    .mypanel{top:0; right:0; left:0; bottom:var(--tab-h); width:auto; max-width:none; border:0; border-radius:0; background:var(--grain), var(--stage); box-shadow:none; transform:none; opacity:0; transition:opacity .16s ease, visibility 0s .16s;}
+    .mypanel.open{opacity:1; transform:none; transition:opacity .16s ease;}
+    .mypanel-head{padding:16px var(--gut) 14px;}
+    .mypanel-head h2{font-size:26px; letter-spacing:-.025em; line-height:1.15;}
+    .mypanel-close{display:none;}
+    .mypanel-tabs{margin:0 var(--gut);}
+    .mypanel-tab{min-height:42px; font-size:14px;}
+    .mypanel-body{padding:16px var(--gut) 28px; gap:18px;}
+    .roadmap-item{padding:11px 0;}
+    .chk{width:24px; height:24px;}
+    .task-row{padding:11px 12px;}
+    .task-row .rm{width:36px; height:36px; margin-right:-6px;}
+    .task-add input{font-size:16px;}
+
+    .sidebar{top:0; right:0; left:0; bottom:var(--tab-h); z-index:50; width:auto; min-width:0; height:auto; padding:0 var(--gut) 24px; overflow-y:auto; background:var(--grain), var(--stage); border:0; box-shadow:none; transform:none; opacity:0; visibility:hidden; transition:opacity .16s ease, visibility 0s .16s;}
+    .sidebar.mobile-open{opacity:1; visibility:visible; transform:none; transition:opacity .16s ease;}
+    .sidebar .nav-scroll{display:none;}
+    .sidebar .brand{order:9; flex-shrink:0; margin-top:auto; padding:34px 0 0;}
+    .sidebar .mark{pointer-events:none;}
+    .sidebar .mark .logo-full{width:104px; opacity:.5; filter:none;}
+    .sidebar .m-title{padding:16px 0 14px;}
+    .sidebar-footer{display:contents;}
+    .sidebar-footer .who{order:1; flex-shrink:0; gap:14px; padding:16px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(120deg, rgba(246,201,14,.09), rgba(255,255,255,.025) 60%);}
+    .sidebar-footer .avatar{width:52px; height:52px; font-size:17px;}
+    .sidebar-footer .who .lbl{font-size:12.5px;}
+    .sidebar-footer .who .email{max-width:none; margin-top:2px; font-size:15px; white-space:normal; overflow-wrap:anywhere; line-height:1.3;}
+    .overall{order:2; flex-shrink:0; margin:10px 0 0; padding:16px; border-radius:18px;}
+    .overall .row{font-size:14px; margin-bottom:12px;}
+    .overall .row b{font-size:22px;}
+    .overall-cap{display:block; margin-top:10px; font-size:13px; color:var(--text-faint);}
+    .admin-switch{order:3; flex-shrink:0; min-height:54px; margin:10px 0 0; padding:0 16px; border-radius:16px; font-size:14px;}
+    .logout-btn{order:4; flex-shrink:0; width:100%; min-height:50px; margin-top:18px; border-color:var(--border-strong); border-radius:14px; color:var(--text); font-size:14.5px;}
+    .logout-btn svg{width:17px; height:17px;}
+
+    /* ---------- filtros em pastilhas ---------- */
+    .seg{display:flex; width:auto; gap:8px; padding:0; border:0; border-radius:0; background:none; overflow-x:auto; scrollbar-width:none;}
+    .seg::-webkit-scrollbar{display:none;}
+    .seg button{flex:0 0 auto; min-height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,.03); white-space:nowrap;}
+    .seg button.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--text); box-shadow:none;}
+
+    /* ---------- início ---------- */
+    .catalog-wrap{padding:14px var(--gut) 28px;}
+    .hero{display:block; padding:20px 18px 0; border-radius:22px; animation:none;}
+    .hero::after{left:18px; right:18px;}
+    .kicker{font-size:12.5px; margin-bottom:10px;}
+    .hero h1{max-width:none; font-size:21px; line-height:1.18; letter-spacing:-.022em;}
+    .hero-sub{margin:8px 0 16px; font-size:13px; line-height:1.45;}
+    .hero-resume{max-width:none; margin:-4px 0 16px; font-size:12.5px;}
+    .hero-cta{gap:0;}
+    .hero-cta .btn{flex:1 1 100%; min-height:52px;}
+    .hero-cta [data-action="open-search"],.hero-art{display:none;}
+    .hero-side{display:block; margin:18px -18px 0; border-top:1px solid var(--border);}
+    .hero-side .hero-stats{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; width:auto; text-align:left;}
+    .hero-stats li{padding:13px 18px 14px;}
+    .hero-stats li + li{border-left:1px solid var(--border);}
+    .hero-stats b{font-size:19px;}
+    .hero-stats span{margin-top:5px; font-size:12px; white-space:normal;}
+
+    .section-head{display:block; margin:26px 0 12px;}
+    .sh-l{justify-content:space-between; gap:4px 12px;}
+    .section-head h2{font-size:19px;}
+    .section-head .sh-l span{font-size:12.5px;}
+    .section-head .seg{margin-top:12px;}
+
+    .cover-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+    .cover-card{display:flex; flex-direction:column; align-items:stretch; gap:0; padding:12px; border-radius:18px; animation:none; -webkit-tap-highlight-color:transparent;}
+    .cover-card::before{background:radial-gradient(120px 110px at 50% 40%, rgba(246,201,14,.16), transparent 70%);}
+    .cover-card:hover{transform:none;}
+    .cover-card:active{transform:scale(.985);}
+    .cover-card .cc-top{min-height:24px;}
+    .cc-num{font-size:19px; -webkit-text-stroke-width:1px;}
+    .badge{gap:4px; padding:3px 8px; font-size:11px;}
+    .cover-card .emblem-wrap{padding:10px 0 12px;}
+    .cover-card .emblem-ring{width:68px; height:68px; box-shadow:0 0 0 1px rgba(246,201,14,.4), 0 0 0 5px rgba(246,201,14,.055), 0 14px 24px -12px #000;}
+    .cover-card .emblem-ring svg{width:26px; height:26px;}
+    .cover-card .cc-body{margin:auto 0 0;}
+    .cc-body h3{margin-bottom:3px; font-size:15px; line-height:1.22;}
+    .cc-sub{margin:0 0 10px; font-size:12px; line-height:1.35;}
+    .cc-meta{gap:8px; font-size:12px;}
+    .cc-go{display:none;}
+    .admin-mode .cover-card .cc-top .badge{display:none;}
+    .cover-card .admin-overlay{top:8px; right:8px; bottom:auto; flex-direction:row; gap:6px;}
+    .cover-card.new-card{grid-column:1 / -1; min-height:60px;}
+    .new-card .new-inner{flex-direction:row; gap:9px;}
+    .new-card .new-inner svg{width:19px; height:19px;}
+    .cover-card.new-card-form{display:block; padding:14px;}
+    .cat-empty{padding:32px 16px;}
+
+    /* o ciclo da venda sem estoque, em linha, fecha a página */
+    .m-flow{display:block; margin-top:26px; padding:16px 10px 16px; border:1px solid var(--border); border-radius:18px; background:rgba(255,255,255,.02);}
+    .mf-cap{display:block; margin-bottom:14px; text-align:center; font-size:12.5px; font-weight:700; color:var(--text-dim);}
+    .mf-row{position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));}
+    .mf-row::before{content:''; position:absolute; top:21px; left:16.67%; right:16.67%; border-top:1.5px dashed rgba(246,201,14,.42);}
+    .mf-step{position:relative; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center;}
+    .mf-ic{width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-line); background:#111112; color:var(--accent); animation:haLit 6s var(--ease) infinite;}
+    .mf-ic svg{width:19px; height:19px;}
+    .mf-lb{font-size:12px; font-weight:700; color:var(--text-faint); animation:haText 6s ease infinite;}
+    .mf-step:nth-child(2) .mf-ic,.mf-step:nth-child(2) .mf-lb{animation-delay:2s;}
+    .mf-step:nth-child(3) .mf-ic,.mf-step:nth-child(3) .mf-lb{animation-delay:4s;}
+    .app-foot{margin-top:22px; padding-top:16px;}
+
+    /* ---------- aula ---------- */
+    .module-wrap{padding:0 var(--gut) 28px;}
+    .community-card{margin:14px 0; padding:18px; gap:16px; border-radius:18px;}
+    .community-card .cc-text{min-width:0;}
+    .community-card h3{font-size:17px;}
+    .community-card p{font-size:14px;}
+    .community-btn{width:100%; min-height:50px;}
+    .player-card{aspect-ratio:auto; min-height:0; margin-top:14px; border-radius:18px;}
+    .soon-box{gap:6px; padding:22px 18px;}
+    .soon-box .soon-ic{width:48px; height:48px; margin-bottom:4px;}
+    .soon-box .soon-ic svg{width:21px; height:21px;}
+    .soon-box b{font-size:18px;}
+    .soon-box span{font-size:14px;}
+
+    /* vídeo gravado em pé: antes de começar, o cartaz tem o tamanho dos outros; ao começar, o quadro toma o formato do vídeo */
+    .player-shell.vert:not(.tall):not(.fake-full):not(.is-full) .yt-stage{aspect-ratio:1.7778;}
+    .player-shell.vert:not(.tall) .yp-dur{top:auto; bottom:12px;}
+    .player-shell.vert:not(.tall) .yp-art{display:block;}
+    .player-shell.vert:not(.tall) .yp-title{max-width:min(60%,30em);}
+    .player-shell.vert:not(.tall) .yt-err{gap:9px; padding:12px;}
+    .player-shell.vert:not(.tall) .yt-err .ye-check{display:none;}
+
+    .lesson-info{padding-top:16px;}
+    .lesson-eyebrow{gap:8px; margin-bottom:8px; font-size:12.5px;}
+    .lesson-info h2{max-width:none; font-size:20px; line-height:1.22;}
+    .lesson-info p{margin-top:10px; font-size:14.5px;}
+    .materials{max-width:none; margin-top:16px;}
+    .mat{border-radius:14px;}
+    .mat-t{font-size:14px; line-height:1.35;}
+    .lesson-actions{flex-wrap:nowrap; gap:8px; margin-top:16px;}
+    .lesson-actions .action-btn{min-height:50px; border-radius:14px;}
+    .lesson-actions .action-complete{flex:1; min-width:0;}
+    .lesson-actions .prev{order:2; flex-shrink:0; width:50px; padding:0;}
+    .lesson-actions .prev span{display:none;}
+    .lesson-actions .prev:only-child{width:auto; padding:0 18px 0 13px;}
+    .lesson-actions .prev:only-child span{display:inline;}
+    .upnext{max-width:none; gap:12px; margin-top:12px; padding:12px 14px; border-radius:16px;}
+    .un-play{width:40px; height:40px;}
+    .un-label{white-space:normal;}
+    .un-title{font-size:14.5px;}
+
+    .lesson-panel{margin:22px calc(var(--gut) * -1) 0; padding:18px var(--gut) 6px; border:0; border-top:1px solid var(--border); border-radius:0; background:transparent; box-shadow:none;}
+    .lp-head{gap:12px; padding:0;}
+    .banner-emblem{width:46px; height:46px; box-shadow:0 0 0 1px rgba(246,201,14,.42), 0 0 0 4px rgba(246,201,14,.07);}
+    .banner-emblem svg{width:19px; height:19px;}
+    .lp-title h1{font-size:17px;}
+    .lp-progress{margin-bottom:6px; padding:14px 0 12px;}
+    .lesson-row{margin:0 -10px; padding:10px; -webkit-tap-highlight-color:transparent;}
+    .lesson-row:active{background:rgba(255,255,255,.06);}
+    .ltitle{font-size:14.5px;}
+    .lesson-row .icon-btn{width:36px; height:36px;}
+    .add-lesson-row{min-height:50px;}
+    .inline-form input[type=text],.inline-form textarea{font-size:16px;}
+  }
+
+  /* ---------- telas largas em pé (tablet pequeno): três módulos por linha ---------- */
+  @media (min-width:560px) and (max-width:760px) and (orientation:portrait){
+    .cover-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .hero-cta .btn{flex:0 1 360px;}
+  }
+
+  /* ---------- em pé: o vídeo gruda no topo, de borda a borda ---------- */
+  @media (max-width:760px) and (orientation:portrait){
+    .player-shell,.player-shell.solo{position:sticky; top:0; z-index:5; margin:0 calc(var(--gut) * -1); border:0; border-radius:0; overflow:visible; box-shadow:0 14px 30px -14px #000;}
+    .player-shell:not(.vert):not(.solo):not(.fake-full):not(.is-full){width:auto; margin:0 calc(var(--gut) * -1);}
+    .player-shell.vert:not(.fake-full):not(.is-full){position:sticky; top:0; width:auto; margin:0 calc(var(--gut) * -1); border-radius:0; overflow:visible;}
+    .player-shell.vert.tall:not(.fake-full):not(.is-full){position:relative; top:auto; width:min(100%, calc((100vh - var(--top-h) - var(--tab-h) - 24px) * .5625)); width:min(100%, calc((100svh - var(--top-h) - var(--tab-h) - 24px) * .5625)); margin:12px auto 0; border-radius:18px; overflow:hidden;}
+    .player-card{margin-top:14px;}
+  }
+
+  @media (max-width:560px){
+    .player-shell.vert:not(.tall) .yt-poster .yp-title{display:none;}
+  }
+
+  /* ---------- deitado: barras finas, e cada tela usa a largura sem passar da altura ---------- */
+  @media (max-width:760px) and (max-height:500px) and (orientation:landscape), (max-width:960px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+    :root{--top-h:44px; --tab-h:calc(46px + env(safe-area-inset-bottom, 0px));}
+    .m-brand img{width:36px;}
+    .tb{flex-direction:row; gap:7px; font-size:12px;}
+    .tb svg{width:19px; height:19px;}
+    .tb::after{display:none;}
+    .m-title,.mypanel-head h2{font-size:20px;}
+    .search-box .m-title,.sidebar .m-title{padding-top:10px;}
+    .sidebar .m-title{padding-bottom:10px;}
+    .mypanel-head{padding-top:10px; padding-bottom:10px;}
+    .search-field{min-height:44px; margin-top:10px;}
+
+    .catalog-wrap{padding-top:12px;}
+    .hero{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0; align-items:stretch; padding:16px 18px;}
+    .hero-sub{margin:6px 0 14px;}
+    .hero-cta .btn{flex:0 1 320px; min-height:46px;}
+    .hero-side{display:flex; margin:-16px -18px -16px 18px; border-top:0; border-left:1px solid var(--border);}
+    .hero-side .hero-stats{grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; min-width:178px;}
+    .hero-stats li{display:flex; flex-direction:column; justify-content:center;}
+    .hero-stats li + li{border-left:0; border-top:1px solid var(--border);}
+    .section-head{margin-top:20px;}
+    .cover-grid{grid-template-columns:repeat(auto-fill, minmax(148px, 1fr));}
+
+    .module-wrap{padding-top:12px;}
+    .player-shell:not(.vert):not(.solo):not(.fake-full):not(.is-full),
+    .player-shell.vert:not(.tall):not(.fake-full):not(.is-full){width:min(100%, calc((100vh - var(--top-h) - var(--tab-h) - 24px) * 1.7778)); width:min(100%, calc((100svh - var(--top-h) - var(--tab-h) - 24px) * 1.7778));}
+    .player-shell.vert.tall:not(.fake-full):not(.is-full){width:min(100%, calc((100vh - var(--top-h) - var(--tab-h) - 24px) * .5625)); width:min(100%, calc((100svh - var(--top-h) - var(--tab-h) - 24px) * .5625));}
+    .player-shell.vert:not(.tall) .yp-top span{display:block;}
+    .yt-poster .yp-title{display:none;}
+    .player-card{margin-top:0;}
+
+    /* entrar: a marca de um lado e o formulário do outro, sem rolar */
+    .login-screen{align-items:center; padding:10px 20px;}
+    .login-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:22px; max-width:780px; align-items:center;}
+    .login-hero{padding:0 0 10px;}
+    .login-logo{width:min(150px, 38vh);}
+    .login-hero::before{width:min(240px,86%);}
+    .login-orbit,.login-orbit.o2{width:min(270px,96%);}
+    .login-brand h1{font-size:18px;}
+    .login-points,.lc-eyebrow,.login-card p.sub,.login-hint{display:none;}
+    .login-card{padding:16px 18px; border-radius:22px;}
+    .login-card h2{font-size:20px; margin-bottom:12px;}
+    .login-field{margin-bottom:10px;}
+    .login-field label{margin-bottom:5px; font-size:13px;}
+    .login-field input{min-height:46px;}
+    .login-error{margin-bottom:10px; padding:8px 12px;}
+    .login-submit{min-height:48px; margin-top:4px;}
+  }
+
+  /* ---------- telas muito estreitas: módulos em lista ---------- */
+  @media (max-width:339px){
+    .cover-grid{grid-template-columns:minmax(0,1fr);}
+    .cover-card{display:grid; grid-template-columns:62px minmax(0,1fr); grid-template-areas:"em top" "em body"; column-gap:12px; row-gap:6px; align-items:center;}
+    .cover-card .emblem-wrap{grid-area:em; padding:0;}
+    .cover-card .emblem-ring{width:62px; height:62px;}
+    .cover-card .cc-top{grid-area:top;}
+    .cover-card .cc-body{grid-area:body; margin:0;}
+    /* o tempo da aula sobe para o canto: embaixo ele encostaria no botão de assistir */
+    .yp-dur,.player-shell.vert:not(.tall) .yp-dur{top:12px; bottom:auto;}
+  }
 </style>
 </head>
 <body>
@@ -852,6 +1153,7 @@
 
 <div class="app" id="appRoot" style="display:none;">
   <aside class="sidebar" id="sidebar">
+    <div class="m-title">Perfil</div>
     <div class="brand">
       <div class="brand-top">
         <button class="mark" data-action="go-catalog" aria-label="Commerce Pro: ir para o catálogo">
@@ -865,6 +1167,7 @@
     <div class="overall">
       <div class="row"><span>Seu progresso</span><b id="overallPct">0%</b></div>
       <div class="track"><div class="fill" id="overallFill" style="width:0%"></div></div>
+      <div class="overall-cap" id="overallCap"></div>
     </div>
 
     <div class="admin-switch">
@@ -882,13 +1185,14 @@
           <div class="email" id="sidebarEmail">—</div>
         </div>
       </div>
-      <button class="logout-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sair</span></button>
+      <button class="logout-btn" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sair<i class="m-only"> da conta</i></span></button>
     </div>
   </aside>
 
   <main class="content">
     <header class="topbar">
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      <div class="m-brand"><img data-logo="mark" alt="" width="220" height="125"><b>Commerce Pro</b></div>
       <div class="crumb" id="crumb"></div>
       <div class="topbar-right">
         <div class="lesson-counter" id="lessonCounter"></div>
@@ -897,6 +1201,12 @@
       </div>
     </header>
     <div class="main-scroll"><div id="mainArea"></div></div>
+    <nav class="tabbar" id="tabbar" aria-label="Navegação principal">
+      <button class="tb on" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h3v-6h6v6h3a1 1 0 0 0 1-1v-9"/></svg><span>Início</span></button>
+      <button class="tb" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none"/></svg><span>Aulas</span></button>
+      <button class="tb" data-tab="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.4"/><path d="M9 4.5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.5"/><path d="M8.5 12.5l2 2 4.5-4.5"/></svg><span>Painel</span></button>
+      <button class="tb" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Perfil</span></button>
+    </nav>
   </main>
 </div>
 
@@ -913,6 +1223,7 @@
 
 <div class="search-overlay" id="searchOverlay" data-action="close-search">
   <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar aula">
+    <div class="m-title">Aulas</div>
     <div class="search-field">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar aula ou módulo" autocomplete="off" spellcheck="false" aria-label="Buscar aula ou módulo">
@@ -1115,6 +1426,9 @@
     });
     return best;
   }
+  // Celular: a navegação vira quatro abas embaixo (ver p3/mobile.css).
+  const phoneMq = window.matchMedia("(max-width:760px), (max-width:960px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse)");
+  function isPhone(){ return phoneMq.matches; }
   function moduleDoneToast(mod){
     const rel = mod.lessons.filter(hasVideo);
     if(!rel.length || !rel.every(l => l.completed)) return false;
@@ -1329,6 +1643,7 @@
   }
 
   logoutBtn.addEventListener("click", function(){
+    closeMobileNav();
     unmountPlayer();
     mainArea.innerHTML = "";
     clearAuth();
@@ -1360,12 +1675,13 @@
     const pct = flat.length ? Math.round((done/flat.length)*100) : 0;
     overallPct.textContent = pct + "%";
     overallFill.style.width = pct + "%";
+    document.getElementById("overallCap").textContent = `${done} de ${flat.length} ${flat.length === 1 ? "aula concluída" : "aulas concluídas"}`;
   }
 
   /* ---------------- sidebar ---------------- */
   function renderSidebar(){
     appRoot.classList.toggle("admin-mode", !!state.adminMode);
-    sidebar.classList.toggle("collapsed", !!state.sidebarCollapsed && window.innerWidth > 760);
+    sidebar.classList.toggle("collapsed", !!state.sidebarCollapsed && !isPhone());
     adminSwitch.classList.toggle("on", !!state.adminMode);
 
     let html = `<button class="nav-link ${state.view === "catalog" ? "active" : ""}" data-action="go-catalog">${ICON.home}<span>Catálogo</span></button>`;
@@ -1396,6 +1712,7 @@
   function renderCatalog(){
     unmountPlayer();
     lastModuleRendered = null;
+    appRoot.dataset.view = "catalog";
     crumbEl.innerHTML = `<span class="here">Catálogo</span>`;
     counterEl.textContent = "";
 
@@ -1503,6 +1820,14 @@
         ${openMods && soonMods ? `<div class="seg" role="group" aria-label="Filtrar módulos">${seg("all", "Todos", state.modules.length)}${seg("open", "Liberados", openMods)}${seg("soon", "Em breve", soonMods)}</div>` : ""}
       </div>
       <div class="cover-grid" id="coverGrid">${cards}</div>
+      <div class="m-flow" role="img" aria-label="Como funciona: o cliente compra, o fornecedor envia e você lucra">
+        <span class="mf-cap">Como funciona a venda sem estoque</span>
+        <div class="mf-row" aria-hidden="true">
+          <span class="mf-step"><span class="mf-ic">${ICON.cart}</span><span class="mf-lb">Cliente compra</span></span>
+          <span class="mf-step"><span class="mf-ic">${ICON.box}</span><span class="mf-lb">Fornecedor envia</span></span>
+          <span class="mf-step"><span class="mf-ic">${ICON.chart}</span><span class="mf-lb">Você lucra</span></span>
+        </div>
+      </div>
       <footer class="app-foot">Commerce Pro · Área exclusiva para alunos</footer>
     </div>`;
   }
@@ -1578,7 +1903,7 @@
     const actions = (canComplete ? `<button class="action-btn action-complete ${lesson.completed ? "done" : "action-primary"}" data-action="toggle-complete" data-lesson="${lesson.id}">${ICON.check}<span>${lesson.completed ? "Aula concluída" : "Marcar como concluída"}</span></button>` : "")
       + (prev ? `<button class="action-btn prev" data-action="select-lesson" data-lesson="${prev.id}" aria-label="Aula anterior">${ICON.arrowL}<span>Aula anterior</span></button>` : "");
     return `<section class="lesson-info" id="lessonInfo">
-      <div class="lesson-eyebrow"><span>Módulo ${moduleNumLabel(mod)} · Aula ${idx+1} de ${mod.lessons.length}${d ? " · " + fmtTime(d) : ""}</span>${lesson.featured ? `<span class="must-badge">${ICON.play}Aula essencial · assista primeiro</span>` : ""}</div>
+      <div class="lesson-eyebrow"><span class="d-only">Módulo ${moduleNumLabel(mod)} · Aula ${idx+1} de ${mod.lessons.length}${d ? " · " + fmtTime(d) : ""}</span><span class="m-only">Aula ${idx+1} de ${mod.lessons.length}${d ? " · " + fmtTime(d) : ""}</span>${lesson.featured ? `<span class="must-badge">${ICON.play}Aula essencial · assista primeiro</span>` : ""}</div>
       <h2>${escapeHtml(lesson.title)}</h2>
       ${lesson.description ? `<p>${escapeHtml(lesson.description)}</p>` : ""}
       ${(lesson.materials || []).length ? `<div class="materials"><span class="mat-h">Material da aula</span>${lesson.materials.map(m => `<a class="mat" href="${escapeHtml(m.url)}" target="_blank" rel="noopener"><span class="mat-ic">${ICON.link}</span><span class="mat-t">${escapeHtml(m.title)}</span><span class="mat-go">${ICON.arrowR}</span></a>`).join("")}</div>` : ""}
@@ -1672,7 +1997,8 @@
     const entering = lastModuleRendered !== mod.id;
     lastModuleRendered = mod.id;
 
-    crumbEl.innerHTML = `<button data-action="go-catalog" aria-label="Voltar ao catálogo">${ICON.home}<span>Catálogo</span></button><span class="sep">/</span><span class="here">${escapeHtml(mod.title)}</span>`;
+    appRoot.dataset.view = "module";
+    crumbEl.innerHTML = `<button data-action="go-catalog" aria-label="Voltar ao catálogo">${ICON.home}<i class="m-only m-back">${ICON.arrowL}</i><span>Catálogo</span></button><span class="sep">/</span><span class="here"><i class="m-only m-over">Módulo ${moduleNumLabel(mod)}</i><i class="here-t">${escapeHtml(mod.title)}</i></span>`;
     counterEl.textContent = "";
 
     mainArea.innerHTML = `<div class="module-wrap">
@@ -2064,6 +2390,7 @@
   function ytUi(name){
     const p = P; if(!p) return;
     p.ui = name; p.frame.dataset.ui = name;
+    p.shell.classList.toggle("tall", name === "loading" || name === "playing" || name === "paused" || name === "ended");
     const playing = name === "playing";
     const pb = document.getElementById("ytPlayBtn"), big = document.getElementById("ytBig");
     [pb, big].forEach(b => { if(b){ b.innerHTML = playing ? ICON.pause : ICON.play; b.setAttribute("aria-label", playing ? "Pausar" : "Reproduzir"); } });
@@ -2452,7 +2779,9 @@
     searchFilter = "all";
     renderSearch();
     searchOverlay.classList.add("open");
-    requestAnimationFrame(() => searchInput.focus());
+    // no celular a busca é a página da aba Aulas: não é modal, e o teclado só abre quando o aluno toca no campo
+    searchOverlay.firstElementChild.setAttribute("aria-modal", String(!isPhone()));
+    if(!isPhone()) requestAnimationFrame(() => searchInput.focus());
   }
   function closeSearch(){ searchOverlay.classList.remove("open"); }
   searchInput.addEventListener("input", renderSearch);
@@ -2463,6 +2792,37 @@
     else if(e.key === "ArrowUp"){ e.preventDefault(); (i > 0 ? items[i - 1] : searchInput).focus(); }
     else if(e.key === "Enter" && document.activeElement === searchInput && items[0]){ e.preventDefault(); items[0].click(); }
   });
+  /* ---------------- abas do celular ---------------- */
+  // Aulas, Painel e Perfil são as mesmas camadas do computador (busca, painel e barra lateral) em tela cheia.
+  const tabbar = document.getElementById("tabbar");
+  function syncTabs(){
+    const cur = searchOverlay.classList.contains("open") ? "lessons" : myPanel.classList.contains("open") ? "panel" : sidebar.classList.contains("mobile-open") ? "profile" : "home";
+    tabbar.querySelectorAll(".tb").forEach(function(b){
+      const on = b.dataset.tab === cur;
+      b.classList.toggle("on", on);
+      if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  [searchOverlay, myPanel, sidebar].forEach(function(el){ new MutationObserver(syncTabs).observe(el, { attributes: true, attributeFilter: ["class"] }); });
+  tabbar.addEventListener("click", function(e){
+    const b = e.target.closest(".tb");
+    if(!b) return;
+    const tab = b.dataset.tab;
+    const layered = searchOverlay.classList.contains("open") || panelOpen || sidebar.classList.contains("mobile-open");
+    closeSearch(); closeMobileNav();
+    if(panelOpen) closePanel();
+    // a página da aba cobre a aula: o vídeo não fica tocando escondido
+    if(tab !== "home" && P && P.started && !P.native && (P.st === 1 || P.st === 3)) ytSend("pauseVideo");
+    if(tab === "lessons") openSearch();
+    else if(tab === "panel") openPanel();
+    else if(tab === "profile") mobileMenuBtn.click();
+    else if(!layered){
+      // já estava no Início: volta para o catálogo, ou para o topo dele
+      if(state.view !== "catalog"){ state.view = "catalog"; save(); renderAll(); mainScroll.scrollTop = 0; }
+      else mainScroll.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
   /* ---------------- events ---------------- */
   document.body.addEventListener("click", async function(e){
     if(adminSwitch.contains(e.target)){
@@ -2507,7 +2867,7 @@
       case "search-filter":
         searchFilter = el.dataset.filter;
         renderSearch();
-        searchInput.focus();
+        if(!isPhone()) searchInput.focus();
         break;
 
       case "open-lesson":
